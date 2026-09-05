@@ -6,31 +6,23 @@ import { BASE_CHAIN_ID, USDC_ADDRESS } from "./token_address";
 import { calculateBalanceArray } from "./balances";
 import { currency_conversion } from "@prisma/client";
 
-const getIndexPrice = ({ btc_price, usdc_price, php_converstion }: {
+const getIndexPrice = ({ btc_price, gold_price, php_conversion }: {
     btc_price: number
-    usdc_price: number
-    php_converstion: string
+    gold_price: number
+    php_conversion: string
 }) => {
+    const BTC_BASE = 70000
+    const GOLD_BASE = 5000
 
-    const btc_shot = 100000
-    const btc_market = btc_price
-    const btc_delta = btc_market / btc_shot * 100
-    const btc_weight = (btc_delta - 100) / 2
+    const btc_performance = btc_price / BTC_BASE
+    const gold_performance = gold_price / GOLD_BASE
 
-    const usdc_shot = 1
-    const usdc_market = usdc_price
-    const usdc_delta = usdc_market / usdc_shot * 100
-    const usdc_weight = (usdc_delta - 100) / 4
-
-    const asset_weight = btc_weight + usdc_weight
-    const decimal = asset_weight / 100;
-
-    const index = (1 + 1 * decimal);
-    const indexPrice = index / Number(php_converstion)
+    const index = (btc_performance * 0.5) + (gold_performance * 0.5)
+    const indexInPHP = index * Number(php_conversion)
 
     return {
-        'php': index,
-        'usd': indexPrice
+        'usd': index,
+        'php': indexInPHP
     }
 }
 
@@ -38,18 +30,20 @@ const getTokenValue = async (tokenSymbol: string) => {
 
     try {
 
-        if (tokenSymbol === 'sbtc') {
+        if (tokenSymbol === 'shard') {
 
-            const url = `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&precision=full&include_24hr_change=true`;
-            const [bitcoin, usdc, conversionRate] = await Promise.all([
-                axios.get(url, {
+            const btc_url = `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&precision=full&include_24hr_change=true`;
+            const gold_url = `https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd&precision=full&include_24hr_change=true`;
+            const [bitcoin, gold_price, conversionRate] = await Promise.all([
+                axios.get(btc_url, {
                     headers: {
                         'x-cg-demo-api-key': process.env.COINGECKO_API_KEY
                     }
                 }),
-                Moralis.EvmApi.token.getTokenPrice({
-                    chain: BASE_CHAIN_ID,
-                    address: USDC_ADDRESS
+                axios.get(gold_url, {
+                    headers: {
+                        'x-cg-demo-api-key': process.env.COINGECKO_API_KEY
+                    }
                 }),
                 db.currency_conversion.findFirst({
                     where: {
@@ -61,7 +55,7 @@ const getTokenValue = async (tokenSymbol: string) => {
                 code: "NOT_FOUND"
             })
 
-            const indexPrices = getIndexPrice({ btc_price: bitcoin.data.bitcoin.usd, usdc_price: usdc.raw.usdPrice, php_converstion: conversionRate.conversion_rate })
+            const indexPrices = getIndexPrice({ btc_price: bitcoin.data.bitcoin.usd, gold_price: gold_price.data['pax-gold'].usd, php_conversion: conversionRate.conversion_rate })
 
             return indexPrices.usd.toFixed(6)
         }
@@ -179,7 +173,7 @@ const getUserTokenData = async (props: UserTokenData) => {
 
         let tokenChange: string
 
-        if (tokenSymbol.toLocaleLowerCase() === 'sbtc') {
+        if (tokenSymbol.toLocaleLowerCase() === 'shard') {
             const url = `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&precision=full&include_24hr_change=true`;
             const data = await axios.get(url, {
                 headers: {
@@ -240,7 +234,7 @@ const getUserTokenData = async (props: UserTokenData) => {
 
         let tokenChange: string
 
-        if (tokenSymbol.toLocaleLowerCase() === 'sbtc') {
+        if (tokenSymbol.toLocaleLowerCase() === 'shard') {
             const url = `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&precision=full&include_24hr_change=true`;
             const data = await axios.get(url, {
                 headers: {
@@ -298,21 +292,22 @@ const getUserTokenData = async (props: UserTokenData) => {
 const getCurrentBalance = async ({
     totalSHKD = '0.00',
     totalSAVE = '0.00',
-    // totalSBTC = '0.00',
+    totalSHARD = '0.00',
     totalSPHP = '0.00'
 }: {
     totalSHKD: string | undefined
     totalSAVE: string | undefined
-    // totalSBTC: string | undefined
+    totalSHARD: string | undefined
     totalSPHP: string | undefined
 }) => {
 
     try {
 
-        const url = `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&precision=full`;
+        const btc_url = `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&precision=full`;
+        const gold_url = `https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd&precision=full&include_24hr_change=true`;
 
-        const [bitcoin, usdc, phpConversionRate, hkdConversionRate] = await Promise.all([
-            axios.get(url, {
+        const [bitcoin, usdc, phpConversionRate, hkdConversionRate, gold_price] = await Promise.all([
+            axios.get(btc_url, {
                 headers: {
                     'x-cg-demo-api-key': process.env.COINGECKO_API_KEY
                 }
@@ -331,20 +326,24 @@ const getCurrentBalance = async ({
                     currency: "HKD"
                 }
             }),
+            axios.get(gold_url, {
+                headers: {
+                    'x-cg-demo-api-key': process.env.COINGECKO_API_KEY
+                }
+            }),
         ])
         if (!phpConversionRate || !hkdConversionRate) throw new TRPCError({
             code: "NOT_FOUND"
         })
 
-        const indexPrice = getIndexPrice({ btc_price: bitcoin.data.bitcoin.usd, usdc_price: usdc.raw.usdPrice, php_converstion: phpConversionRate.conversion_rate })
+        const indexPrice = getIndexPrice({ btc_price: bitcoin.data.bitcoin.usd, gold_price: gold_price.data['pax-gold'].usd, php_conversion: phpConversionRate.conversion_rate })
 
-        // const convertedSbtcPrice = indexPrice.usd * Number(totalSBTC)
-        // const usdcConvertedPrice = Number(usdc.raw.usdPrice) * Number(totalUSDC)
+        const convertedShardPrice = indexPrice.usd * Number(totalSHARD)
         const convertedShkdPrice = Number(Number(totalSHKD) / Number(hkdConversionRate.conversion_rate))
         const convertedSavePrice = Number(usdc.raw.usdPrice) * Number(totalSAVE)
         const convertedSphpPrice = Number(totalSPHP) / Number(phpConversionRate.conversion_rate);
 
-        return (convertedShkdPrice + convertedSavePrice + convertedSphpPrice).toString()
+        return (convertedShardPrice + convertedShkdPrice + convertedSavePrice + convertedSphpPrice).toString()
 
     } catch (error) {
         return null

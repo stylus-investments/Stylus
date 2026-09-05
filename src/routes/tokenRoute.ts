@@ -213,17 +213,13 @@ export const tokenRoute = {
 
 
 
-            const url = `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&precision=full`;
+            const url = `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,pax-gold&vs_currencies=usd&precision=full`;
 
-            const [bitcoin, usdc, conversionRate] = await Promise.all([
+            const [prices, conversionRate] = await Promise.all([
                 axios.get(url, {
                     headers: {
                         'x-cg-demo-api-key': process.env.COINGECKO_API_KEY
                     }
-                }),
-                Moralis.EvmApi.token.getTokenPrice({
-                    chain: BASE_CHAIN_ID,
-                    address: USDC_ADDRESS
                 }),
                 db.currency_conversion.findFirst({ where: { currency: "PHP" } })
             ])
@@ -231,7 +227,11 @@ export const tokenRoute = {
                 code: "NOT_FOUND"
             })
 
-            const indexPrice = getIndexPrice({ btc_price: bitcoin.data.bitcoin.usd, usdc_price: usdc.raw.usdPrice, php_converstion: conversionRate.conversion_rate })
+            const indexPrice = getIndexPrice({
+                btc_price: prices.data.bitcoin.usd,
+                gold_price: prices.data['pax-gold'].usd,
+                php_conversion: conversionRate.conversion_rate
+            })
 
             return indexPrice
 

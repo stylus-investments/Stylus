@@ -111,6 +111,15 @@ export const dashboardRoute = {
                     walletAddress: userWalletAddress,
                     currencyExchangeRate
                 }),
+                getUserTokenData({
+                    tokenAddress: SBTC,
+                    chain: BASE_CHAIN_ID,
+                    tokenName: "SHARD",
+                    tokenSymbol: "sHARD",
+                    tokenLogo: "/icons/token/sbtc.svg",
+                    walletAddress: userWalletAddress,
+                    currencyExchangeRate
+                }),
                 // getUserTokenData({
                 //     tokenAddress: USDC_ADDRESS,
                 //     chain: BASE_CHAIN_ID,
@@ -128,7 +137,7 @@ export const dashboardRoute = {
 
             const currentBalance = await getCurrentBalance({
                 totalSHKD: assets.find(asset => asset?.symbol === 'SHKD')?.amount,
-                // totalSBTC: assets.find(asset => asset?.symbol === 'sBTC')?.amount,
+                totalSHARD: assets.find(asset => asset?.symbol === 'sHARD')?.amount,
                 totalSAVE: assets.find(asset => asset?.symbol === 'sAVE')?.amount,
                 totalSPHP: assets.find(asset => asset?.symbol === 'sPHP')?.amount,
             })
