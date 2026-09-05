@@ -22,28 +22,27 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <SessionProviders>
-        <Privy>
-
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <SessionProviders>
+          <Privy>
             <TrpcProvider>
-              <body>
-                <LoadingBarComp />
-                <ThemeProvider
-                  attribute="class"
-                  defaultTheme="system"
-                  enableSystem
-                  disableTransitionOnChange
-                >
-                  {children}
-                  <Toaster />
-                </ThemeProvider>
-              </body>
+              <LoadingBarComp />
+              <ThemeProvider
+                attribute="class"
+                defaultTheme="system"
+                enableSystem
+                disableTransitionOnChange
+              >
+                {children}
+                <Toaster />
+              </ThemeProvider>
             </TrpcProvider>
-        </Privy>
-        <Analytics />
-        <SpeedInsights />
-      </SessionProviders>
+          </Privy>
+          <Analytics />
+          <SpeedInsights />
+        </SessionProviders>
+      </body>
     </html>
   );
 }
