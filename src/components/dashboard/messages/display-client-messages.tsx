@@ -62,16 +62,9 @@ const DisplayClientMessages = ({
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <div className="relative w-32">
-          <Button className="h-7 w-full">Chat</Button>
-          {unseen ? (
-            <div className=" absolute bg-destructive text-white px-2 py-1 shadow-2xl text-xs rounded-br-full rounded-t-full -right-4 -top-4">
-              {unseen}
-            </div>
-          ) : null}
-        </div>
+        <Button variant="outline" size="sm" className="gap-2">Messages{unseen > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">{unseen}</span>}</Button>
       </AlertDialogTrigger>
-      <AlertDialogContent className="w-full flex flex-col gap-5">
+      <AlertDialogContent className="flex max-w-lg flex-col gap-5">
         {order ? (
           <OrderMessageForm
             orderType={orderType}
@@ -79,7 +72,7 @@ const DisplayClientMessages = ({
             sender="user"
           />
         ) : (
-          <div className="w-full h-[500px] grid place-items-center">
+          <div className="w-full h-[min(50dvh,400px)] grid place-items-center">
             <LoaderCircle size={40} className="animate-spin text-primary" />
           </div>
         )}

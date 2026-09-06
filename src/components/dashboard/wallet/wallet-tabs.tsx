@@ -7,7 +7,7 @@ import { caller } from '@/app/_trpc/server'
 import StatusData from './status-data'
 import { trpc } from '@/app/_trpc/client'
 import CashoutHistory from './cashout-history'
-const tabList = ['Assets', 'Status', 'Cashouts']
+const tabList = [{ value: 'assets', label: 'Assets', mobile: 'Assets' }, { value: 'status', label: 'Account & staking', mobile: 'Account' }, { value: 'cashouts', label: 'Cashout history', mobile: 'Cashouts' }]
 
 const WalletTabs = () => {
 
@@ -15,11 +15,10 @@ const WalletTabs = () => {
 
     return (
         <Tabs defaultValue="assets" value={currentTab} onValueChange={(val) => setCurrentTab(val)} className="w-full flex flex-col gap-5 items-center padding">
-            <TabsList className='bg-card w-full lg:w-2/3 xl:w-1/2'>
+            <TabsList className='bg-transparent w-full sm:w-auto self-start'>
                 {tabList.map(tab => (
-                    <TabsTrigger className='w-full flex flex-col gap-1' value={tab.toLocaleLowerCase()} key={tab}>
-                        <div>{tab}</div>
-                        <div className={`h-0.5 w-4 ${currentTab === tab.toLocaleLowerCase() && "bg-primary"}`}></div>
+                    <TabsTrigger aria-label={tab.label} className='min-w-0 flex-1 px-3 sm:px-5' value={tab.value} key={tab.value}>
+                        <span className="sm:hidden">{tab.mobile}</span><span className="hidden sm:inline">{tab.label}</span>
                     </TabsTrigger>
                 ))}
             </TabsList>

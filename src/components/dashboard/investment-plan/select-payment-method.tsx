@@ -1,3 +1,4 @@
+import { AlertDialogTitle } from '@/components/ui/alert-dialog';
 import React, { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Label } from '@/components/ui/label'
@@ -49,10 +50,10 @@ const SelectPaymentMethod = (props: {
 
     return (
         <div className='flex flex-col gap-5'>
-            <h1 className='border-b pb-5 text-lg'>Order Form</h1>
+            <div><p className='mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground'>Step 1 of 3</p><AlertDialogTitle>Choose payment details</AlertDialogTitle></div>
             <div className='flex flex-col gap-2'>
                 <Label>Payment Method</Label>
-                <div className='flex items-center w-full gap-5'>
+                <div className='grid grid-cols-2 gap-3'>
                     {Object.keys(PAYMENT_METHOD).map((method, i) => (
                         <Button
                             key={i}
@@ -62,7 +63,7 @@ const SelectPaymentMethod = (props: {
                                 setFormData(prev => ({ ...prev, method: method }))
                                 setOpen(false)
                             }}
-                            className='uppercase w-full'
+                            aria-pressed={method === formData.method} className='uppercase w-full'
                         >
 
                             {method}
@@ -71,19 +72,19 @@ const SelectPaymentMethod = (props: {
                 </div>
             </div>
             <div className='flex flex-col gap-2'>
-                <Label>Amount (sBTC)</Label>
-                <Input type="number" value={formData.amount} readOnly />
+                <Label htmlFor="purchase-amount">Amount (sBTC)</Label>
+                <Input id="purchase-amount" type="number" inputMode="decimal" placeholder="0.00" className="h-16 text-2xl sm:text-2xl font-semibold" value={formData.amount} readOnly />
             </div>
             <div className='flex flex-col gap-2'>
                 <Label>Price</Label>
                 <div className='flex items-center gap-3'>
-                    <Input type="number" value={formData.price} readOnly />
-                    <Input value={'PHP'} readOnly className='w-20 text-center' />
+                    <p className="flex-1 rounded-xl border bg-background px-4 py-3 text-lg font-semibold">₱{Number(formData.price).toLocaleString()}</p>
+
                 </div>
             </div>
             <div className='flex items-center justify-between w-full pt-5 border-t'>
                 <Button variant={'ghost'} className='w-32' type='button' onClick={closeOrder}>Close</Button>
-                <Button className='w-32' type='button' onClick={confirmAmount}>Next</Button>
+                <Button className='w-32' type='button' onClick={confirmAmount}>Continue</Button>
             </div>
         </div>
     )

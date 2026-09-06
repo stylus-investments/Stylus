@@ -1,0 +1,85 @@
+/* App-only tokens also reach portaled dialogs and menus. */
+:root:has(.app-ui) {
+  --background: 220 20% 97%; --foreground: 222 24% 13%;
+  --card: 0 0% 100%; --card-foreground: 222 24% 13%;
+  --popover: 0 0% 100%; --popover-foreground: 222 24% 13%;
+  --primary: 42 95% 48%; --primary-foreground: 222 24% 10%;
+  --secondary: 220 16% 93%; --secondary-foreground: 222 24% 18%;
+  --muted: 220 16% 94%; --muted-foreground: 220 9% 43%;
+  --accent: 220 16% 94%; --accent-foreground: 222 24% 13%;
+  --border: 220 15% 88%; --input: 220 15% 84%; --ring: 42 95% 48%;
+  --radius: .875rem;
+}
+:root.dark:has(.app-ui) {
+  --background: 225 16% 7%; --foreground: 220 15% 94%;
+  --card: 225 14% 10%; --card-foreground: 220 15% 94%;
+  --popover: 225 14% 12%; --popover-foreground: 220 15% 94%;
+  --secondary: 225 12% 16%; --secondary-foreground: 220 15% 94%;
+  --muted: 225 12% 15%; --muted-foreground: 220 10% 64%;
+  --accent: 225 12% 18%; --accent-foreground: 220 15% 94%;
+  --border: 225 12% 20%; --input: 225 12% 25%;
+}
+.app-ui .padding { padding-left: clamp(1rem, 4vw, 3.5rem); padding-right: clamp(1rem, 4vw, 3.5rem); }
+.app-ui { font-variant-numeric: tabular-nums; }
+.app-ui h1, .app-ui h2, .app-ui h3 { letter-spacing: -.025em; }
+.app-ui table { background: hsl(var(--card)); }
+.app-ui th { height: 3rem; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; background: hsl(var(--muted)); }
+.app-ui td { padding-top: 1rem; padding-bottom: 1rem; }
+.app-ui [role="tablist"] { height: auto; min-height: 3rem; padding: .3rem; border: 1px solid hsl(var(--border)); border-radius: .875rem; }
+.app-ui [role="tab"] { min-height: 2.25rem; border-radius: .625rem; }
+.app-ui [role="tab"][data-state="active"] { background: hsl(var(--card)); box-shadow: 0 1px 4px #0000000d; }
+.app-ui input, .app-ui textarea, .app-ui button[role="combobox"] { border-radius: .75rem; }
+.app-ui input { min-height: 2.75rem; }
+.app-ui .rounded-lg.border, .app-ui .rounded-md.border { border-radius: 1rem; }
+.app-ui .app-topbar { position: fixed; top: 0; left: 0; width: 100%; height: 4.5rem; padding: 0 1rem; background: hsl(var(--background) / .92); backdrop-filter: blur(16px); }
+@media (min-width: 1024px) {
+  .app-ui .app-topbar { left: 15rem; width: calc(100% - 15rem); padding: 0 2.5rem; }
+  .app-ui .app-topbar .app-header-links { display: none; }
+}
+@media (max-width: 1023px) {
+  .app-workspace { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+
+.app-ui .ui-card { border-radius: 1rem; box-shadow: 0 2px 8px #00000003; }
+.app-ui .ui-button { border-radius: .75rem; gap: .5rem; font-weight: 600; }
+.app-ui .ui-table { border: 1px solid hsl(var(--border)); border-radius: 1rem; }
+:root:has(.app-ui) [role="dialog"], :root:has(.app-ui) [role="alertdialog"] { border-radius: 1.25rem; }
+.app-ui :focus-visible { outline-offset: 3px; }
+
+/* Dashboard content system */
+.app-workspace { --radius: 1rem; }
+.app-workspace > :not(aside) { min-width: 0; }
+.app-ui .padding { padding-left: clamp(1rem, 3vw, 2.5rem); padding-right: clamp(1rem, 3vw, 2.5rem); }
+.app-ui .ui-table { box-shadow: none; }
+.app-ui .ui-table th { background: hsl(var(--background)); white-space: nowrap; font-weight: 600; color: hsl(var(--muted-foreground)); }
+.app-ui .ui-table td { font-size: .8125rem; }
+.app-ui .ui-table tr:last-child td { border-bottom: 0; }
+.app-ui .ui-card:has(.ui-table) { overflow: hidden; }
+.app-ui .ui-card .ui-table { border-left: 0; border-right: 0; border-radius: 0; }
+.app-ui .ui-input[readonly] { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+.app-ui .wallet-action { width: 100%; height: auto; min-height: 5rem; justify-content: flex-start; padding: 1rem; white-space: normal; border-radius: 1rem; background: hsl(var(--card)); }
+.wallet-action-icon { display: flex; flex-shrink: 0; align-items: center; justify-content: center; height: 2.5rem; width: 2.5rem; border-radius: .8rem; background: hsl(var(--primary) / .12); color: hsl(var(--foreground)); }
+.status-badge { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .6rem; border-radius: 999px; font-size: .7rem; font-weight: 600; line-height: 1.4; white-space: nowrap; text-transform: capitalize; background: hsl(var(--secondary)); color: hsl(var(--muted-foreground)); }
+.status-positive { background: #10b98115; color: #047857; }
+.status-negative { background: #ef444415; color: #b91c1c; }
+.status-pending { background: #f59e0b18; color: #92400e; }
+.dark .status-positive { color: #6ee7b7; }
+.dark .status-negative { color: #fca5a5; }
+.dark .status-pending { color: #fcd34d; }
+.dashboard-section { min-width: 0; border: 1px solid hsl(var(--border)); border-radius: 1rem; background: hsl(var(--card)); }
+.dashboard-form-section { border: 1px solid hsl(var(--border)); border-radius: 1rem; background: hsl(var(--card)); padding: 1.5rem; }
+.dashboard-form-section small { font-size: .75rem; line-height: 1.65; }
+@media (max-width: 639px) {
+  .app-ui .wallet-action { flex-direction: column; justify-content: center; gap: .65rem; padding: .85rem .35rem; }
+  .app-ui .wallet-action > span { text-align: center; }
+  .app-ui .wallet-action .text-sm { font-size: .75rem; }
+  .dashboard-form-section { padding: 1.125rem; }
+}
+:root:has(.app-ui) .ui-input, :root:has(.app-ui) .ui-select, :root:has(.app-ui) .ui-textarea { box-shadow: 0 1px 2px #00000003; }
+:root:has(.app-ui) [role="alertdialog"] form > div:has(> label) { min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .app-ui * { scroll-behavior: auto !important; } }
+
+/* Empty tables should fit the screen instead of retaining column minimums. */
+.app-ui .ui-table:has(.dashboard-empty-state) table { table-layout: fixed; }
+.app-ui .ui-table:has(.dashboard-empty-state) thead { display: none; }
+.app-ui .ui-table:has(.dashboard-empty-state) td { padding: 0; white-space: normal; }

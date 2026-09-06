@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState, PanelHeading, StatusBadge } from '@/components/dashboard/ui/dashboard-ui';
 import React, { useEffect, useState } from 'react'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import usePaginationStore from '@/state/paginationStore';
@@ -11,7 +12,7 @@ import { Label } from '@/components/ui/label';
 
 const TopReferralsTable = ({ page }: { page: string | undefined }) => {
 
-    const { data, isLoading } = trpc.referral.getReferralLeaderboard.useQuery({ page }, {
+    const { data, isLoading, error, refetch } = trpc.referral.getReferralLeaderboard.useQuery({ page }, {
         refetchOnMount: false
     })
 
@@ -50,14 +51,16 @@ const TopReferralsTable = ({ page }: { page: string | undefined }) => {
         }
     }
 
+    if (error) return <EmptyState error title="Records couldn’t be loaded" description="Please try again to refresh this view."><button type="button" className="rounded-xl border bg-card px-4 py-2 text-sm font-semibold" onClick={() => refetch()}>Try again</button></EmptyState>
+
     return (
         <div className='flex flex-col'>
             {isLoading ? <TopReferralsTablekeleton /> :
                 <Card>
-                    <CardContent className='flex flex-col gap-2'>
-                        <Table>
+                    <CardContent className='flex flex-col gap-0 p-0 sm:p-0'>
+                        <PanelHeading title="Community leaderboard" description="See referral activity across the Stylus community." /><Table>
                             <TableHeader>
-                                <TableRow className='text-xs sm:text-sm'>
+                                <TableRow className='text-sm'>
                                     <TableHead className='min-w-52'>Rank</TableHead>
                                     <TableHead className='min-w-52'>Full Name</TableHead>
                                     <TableHead className='min-w-32'>Total Invites</TableHead>
@@ -67,7 +70,7 @@ const TopReferralsTable = ({ page }: { page: string | undefined }) => {
                             <TableBody>
                                 {data?.data && data.data.length > 0 ?
                                     data.data.map((user, i) => (
-                                        <TableRow key={i} className={`text-muted-foreground hover:text-foreground text-xs md:text-sm`}>
+                                        <TableRow key={i} className={`text-foreground text-sm`}>
                                             <TableCell>{returnRankColor(user.rank)}</TableCell>
                                             <TableCell>{returnFullName(user.user_info.first_name, user.user_info.last_name)}</TableCell>
                                             <TableCell>{user.total_invites}</TableCell>
@@ -76,7 +79,7 @@ const TopReferralsTable = ({ page }: { page: string | undefined }) => {
                                     ))
                                     :
                                     <TableRow>
-                                        <TableCell>No Data</TableCell>
+                                        <TableCell colSpan={4}><EmptyState title="No rankings yet" description="Rankings will appear when referral activity is available." /></TableCell>
                                     </TableRow>
                                 }
                             </TableBody>
@@ -93,10 +96,10 @@ const TopReferralsTablekeleton = () => {
 
     return (
         <Card>
-            <CardContent className='flex flex-col gap-2'>
+            <CardContent className='flex flex-col gap-0 p-0 sm:p-0'>
                 <Table>
                     <TableHeader>
-                        <TableRow className='text-xs sm:text-sm'>
+                        <TableRow className='text-sm'>
                             <TableHead className='min-w-52'>Rank</TableHead>
                             <TableHead className='min-w-52'>Name</TableHead>
                             <TableHead className='min-w-32'>Total Invites</TableHead>
@@ -105,7 +108,7 @@ const TopReferralsTablekeleton = () => {
                     </TableHeader>
                     <TableBody>
                         {[1, 2, 3, 4, 5, 6, 7].map(skel => (
-                            <TableRow key={skel} className='text-muted-foreground hover:text-foreground text-xs md:text-sm'>
+                            <TableRow key={skel} className='text-foreground text-sm'>
                                 <TableCell>
                                     <Skeleton className='w-24 h-7' />
                                 </TableCell>

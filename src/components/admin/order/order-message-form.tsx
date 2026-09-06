@@ -159,7 +159,7 @@ const OrderMessageForm = ({
               return (
                 <div
                   key={i}
-                  className="bg-primary rounded-md px-4 py-3 self-end"
+                  className="max-w-[85%] break-words rounded-2xl rounded-br-sm bg-primary/15 px-4 py-3 self-end"
                 >
                   {message.is_image ? (
                     <Link href={message.content} target="_blank">
@@ -168,7 +168,7 @@ const OrderMessageForm = ({
                         alt="Message Image"
                         width={400}
                         height={400}
-                        className="w-full h-auto"
+                        className="max-h-64 w-full rounded-lg object-contain"
                       />
                     </Link>
                   ) : (
@@ -179,7 +179,7 @@ const OrderMessageForm = ({
             } else {
               return (
                 <div key={i} className="flex self-start items-center gap-2">
-                  <div key={i} className="bg-muted rounded-md px-4 py-3">
+                  <div key={i} className="max-w-full break-words rounded-2xl rounded-bl-sm bg-muted px-4 py-3">
                     {message.is_image ? (
                       <Link href={message.content} target="_blank">
                         <Image
@@ -187,7 +187,7 @@ const OrderMessageForm = ({
                           alt="Message Image"
                           width={400}
                           height={400}
-                          className="w-full h-auto"
+                          className="max-h-64 w-full rounded-lg object-contain"
                         />
                       </Link>
                     ) : (
@@ -202,7 +202,7 @@ const OrderMessageForm = ({
               return (
                 <div
                   key={i}
-                  className="bg-primary rounded-md px-4 py-3 self-end"
+                  className="max-w-[85%] break-words rounded-2xl rounded-br-sm bg-primary/15 px-4 py-3 self-end"
                 >
                   {message.is_image ? (
                     <Link href={message.content} target="_blank">
@@ -211,7 +211,7 @@ const OrderMessageForm = ({
                         alt="Message Image"
                         width={400}
                         height={400}
-                        className="w-full h-auto"
+                        className="max-h-64 w-full rounded-lg object-contain"
                       />
                     </Link>
                   ) : (
@@ -229,7 +229,7 @@ const OrderMessageForm = ({
                     height={30}
                     className="rounded-full pt-1"
                   />
-                  <div key={i} className="bg-muted rounded-md px-4 py-3">
+                  <div key={i} className="max-w-full break-words rounded-2xl rounded-bl-sm bg-muted px-4 py-3">
                     {message.is_image ? (
                       <Link href={message.content} target="_blank">
                         <Image
@@ -237,7 +237,7 @@ const OrderMessageForm = ({
                           alt="Message Image"
                           width={400}
                           height={400}
-                          className="w-full h-auto"
+                          className="max-h-64 w-full rounded-lg object-contain"
                         />
                       </Link>
                     ) : (

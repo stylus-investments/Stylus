@@ -1,86 +1,21 @@
 'use client'
-import React from 'react'
-import { availableCurrencies } from '@/constant/availableCurrency'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Eye, EyeOff, ArrowUpRight, Wallet } from 'lucide-react'
+import Link from 'next/link'
 import useBalanceStore from '@/state/balanceStore'
-import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
-import { Label } from '@/components/ui/label'
 import { trpc } from '@/app/_trpc/client'
 import { Skeleton } from '@/components/ui/skeleton'
-import { toast } from 'sonner'
 
-
-const BalancesHeader = () => {
-
-    const { data } = trpc.dashboard.getWalletData.useQuery(undefined, {
-        refetchOnMount: false,
-        enabled: false
-    })
-
-    // const userGasFee = trpc.user.checkGas.useQuery()
-    // const claimGass = trpc.user.claimGass.useMutation({
-    //     onSuccess: () => {
-    //         userGasFee.refetch()
-    //         toast.success("Gas fee claimed successfully! You can now transfer your assets to your new wallet.");
-    //     },
-    //     onError: (err) => {
-    //         toast.error(err.message)
-    //     }
-    // })
-
-    const { currency, showBalance, setShowBalance } = useBalanceStore()
-
-    return (
-        <div className='flex flex-col gap-5 lg:pt-10 padding'>
-            <div className='flex flex-col items-center w-full gap-2'>
-                {/* {!userGasFee.data && !userGasFee.isPending && <div className='bg-muted p-5 rounded-md flex items-center flex-col text-center gap-1'>
-                    <p>Claim your gas fee to cover the cost of transferring assets to your new wallet address.</p>
-                    <button disabled={claimGass.isPending} onClick={() => claimGass.mutate()} className='mt-3 px-4 py-2 bg-primary text-white rounded-md'>
-                        {claimGass.isPending ?
-                            <LoaderCircle size={20} className='animate-spin' />
-                            : "Claim Gas Fee"}
-                    </button>
-                </div>} */}
-                <div className='flex items-center text-muted-foreground gap-3'>
-                    <Label className='font-normal'>
-                        Total Balance
-                    </Label>
-                    <div className='cursor-pointer' onClick={setShowBalance}>
-                        {showBalance ? <Eye size={18} /> : <EyeOff size={18} />}
-                    </div>
-                </div>
-                {
-                    data?.balances.currentBalances ? data.balances.currentBalances.map((obj, i) => {
-                        if (obj.currency === currency) {
-                            // Find the matching currency object
-                            const matchingCurrency = availableCurrencies.find(currency => currency.currency === obj.currency);
-                            return (
-                                <div className='font-medium text-4xl flex items-center justify-between' key={i}>
-                                    {showBalance ? <div className='flex items-center'>
-                                        {matchingCurrency && (
-                                            <FontAwesomeIcon icon={matchingCurrency.icon} width={30} height={30} />
-                                        )}
-                                        <div>
-                                            {(Number(obj.amount)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                        </div>
-                                    </div> : <div>********</div>}
-                                </div>
-                            );
-                        }
-                    }) :
-                        <Skeleton className='h-9 w-44' />
-                }
-            </div>
-            {/* <div className='flex items-center self-center w-full max-w-96 xl:w-80 sm:gap-5 gap-5'>
-                <Link href={'/dashboard/wallet/plans'} className='w-full'>
-                    <Button className='w-full'>
-                        My Plan
-                    </Button>
-                </Link>
-                <CreateInvestment />
-            </div> */}
-        </div >
-    )
+export default function BalancesHeader() {
+  const { data, isError } = trpc.dashboard.getWalletData.useQuery(undefined, { refetchOnMount: false })
+  const { currency, showBalance, setShowBalance } = useBalanceStore()
+  const balance = data?.balances.currentBalances.find(item => item.currency === currency)
+  return <div className="padding"><div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
+    <section className="relative overflow-hidden rounded-2xl border border-primary/25 bg-card p-6 sm:p-8">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full border-[36px] border-primary/[.06]" />
+      <div className="relative flex items-center justify-between"><div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">Total wallet balance<button type="button" onClick={setShowBalance} aria-label={showBalance ? 'Hide balance' : 'Show balance'} className="rounded-lg p-2 transition hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring">{showBalance ? <Eye size={16} /> : <EyeOff size={16} />}</button></div><span className="rounded-lg bg-secondary px-2.5 py-1 text-xs font-semibold">{currency}</span></div>
+      <div className="relative mt-5 text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-tight tracking-[-.04em]">{!showBalance ? '••••••' : balance ? new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 2 }).format(Number(balance.amount)) : isError ? <span className="text-base text-muted-foreground">Balance unavailable</span> : <Skeleton className="h-14 w-48" />}</div>
+      <p className="relative mt-6 flex items-center gap-2 text-xs text-muted-foreground"><span className="h-1.5 w-1.5 rounded-full bg-blue-500" />Assets on Base<span className="mx-1 text-border">/</span>Valued in {currency}</p>
+    </section>
+    <section className="flex flex-row items-center justify-between gap-4 rounded-2xl border bg-card p-4 sm:flex-col sm:items-start sm:p-8"><div><span className="mb-4 hidden h-10 w-10 sm:flex items-center justify-center rounded-xl bg-secondary"><Wallet size={19} /></span><h2 className="text-base font-semibold">Explore the ecosystem</h2><p className="mt-2 hidden max-w-xs text-sm leading-6 text-muted-foreground sm:block">Explore projects and review the plans available to you.</p></div><Link href="/dashboard/project" className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold sm:mt-5 sm:text-sm">Explore projects <ArrowUpRight size={16} /></Link></section>
+  </div></div>
 }
-
-export default BalancesHeader

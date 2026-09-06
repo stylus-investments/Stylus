@@ -1,4 +1,5 @@
 "use client";
+import { EmptyState, PanelHeading, StatusBadge } from '@/components/dashboard/ui/dashboard-ui';
 import React, { useEffect, useState } from "react";
 import { socket } from "@/lib/socket";
 import { ORDERSTATUS } from "@/constant/order";
@@ -55,27 +56,23 @@ const SPHPOrderHistory = ({
   const returnStatusButton = (status: string) => {
     switch (status) {
       case ORDERSTATUS["processing"]:
-        return <Button className="h-7">Processing</Button>;
+        return <StatusBadge status="Processing" />;
       case ORDERSTATUS["unpaid"]:
         return (
-          <Button className="h-7" variant={"destructive"}>
-            Unpaid
-          </Button>
+          <StatusBadge status="Unpaid" />
         );
       case ORDERSTATUS["upcoming"]:
-        return <Button className="h-7 bg-blue-500">Upcoming</Button>;
+        return <StatusBadge status="Upcoming" />;
       case ORDERSTATUS["paid"]:
-        return <Button className="h-7 bg-green-500">Paid</Button>;
+        return <StatusBadge status="Paid" />;
       case ORDERSTATUS["invalid"]:
         return (
-          <Button className="h-7" variant={"destructive"}>
-            Invalid
-          </Button>
+          <StatusBadge status="Invalid" />
         );
     }
     return status;
   };
-  
+
   useEffect(() => {
     socket.on("unseen_message", ({ orderID }) => {
       if (currentTable) {
@@ -120,11 +117,11 @@ const SPHPOrderHistory = ({
       {/* <FilterOrderHistory planID={params.planID} filter={filter} /> */}
       <>
         <Card>
-          <CardContent className="flex flex-col gap-5">
-            <Table>
+          <CardContent className="flex flex-col gap-0 p-0 sm:p-0">
+            <PanelHeading title="sPHP orders" description="Track purchases and review your submitted receipts." /><Table>
               <TableHeader>
                 <TableRow className="text-xs md:text-sm">
-                  <TableHead className="min-w-32">Operation</TableHead>
+                  <TableHead className="min-w-32">Action</TableHead>
                   <TableHead className="min-w-32">Amount (sPHP)</TableHead>
                   <TableHead className="min-w-32">Status</TableHead>
                   <TableHead className="min-w-32">Receipt</TableHead>
@@ -135,7 +132,7 @@ const SPHPOrderHistory = ({
                   currentTable.map((order, i) => (
                     <TableRow
                       key={order.id}
-                      className="text-muted-foreground hover:text-foreground text-xs md:text-sm"
+                      className="text-foreground text-sm"
                     >
                       <TableCell>
                         <DisplayClientMessages
@@ -149,9 +146,9 @@ const SPHPOrderHistory = ({
                       <TableCell>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button className="h-7">View</Button>
+                            <Button variant="outline" size="sm">View receipt</Button>
                           </AlertDialogTrigger>
-                          <AlertDialogContent className="w-full max-w-96">
+                          <AlertDialogContent className="max-w-md">
                             {order.receipt ? (
                               <Image
                                 src={order.receipt}
@@ -175,7 +172,7 @@ const SPHPOrderHistory = ({
                   ))
                 ) : currentTable && currentTable.length === 0 ? (
                   <TableRow>
-                    <TableCell>No Data</TableCell>
+                    <TableCell colSpan={4}><EmptyState title="No sPHP orders yet" description="Your purchase requests will appear here." /></TableCell>
                   </TableRow>
                 ) : (
                   [1, 2, 3, 4, 5].map((item) => (

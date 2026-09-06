@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState, PanelHeading, StatusBadge } from '@/components/dashboard/ui/dashboard-ui';
 import React, { useEffect, useState } from 'react'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
@@ -13,7 +14,7 @@ type CashoutTableType = RouterOutputs['cashout']['qCashoutHistory']
 
 const CashoutHistory = () => {
 
-    const { data, isLoading } = trpc.cashout.qCashoutHistory.useQuery(undefined, {
+    const { data, isLoading, error, refetch } = trpc.cashout.qCashoutHistory.useQuery(undefined, {
         refetchOnMount: false
     })
 
@@ -31,19 +32,21 @@ const CashoutHistory = () => {
     }, [data, currentPage])
 
     const returnSnapshotStatusButton = (status: number) => {
-        if (status === 1) return <Button className="h-6 hover:bg-orange-500 bg-orange-500">Holding Period</Button>
-        if (status === 2) return <Button className="h-6 hover:bg-orange-400 bg-orange-400">Pending Rewards</Button>
-        if (status === 3) return <Button className="h-6 hover:bg-green-500 bg-green-500">Rewarded</Button>
-        return <Button className='bg-red-500 h-6 hover:bg-red-500'>Went Below Minimum</Button>
+        if (status === 1) return <StatusBadge status="Holding Period" />
+        if (status === 2) return <StatusBadge status="Pending Rewards" />
+        if (status === 3) return <StatusBadge status="Rewarded" />
+        return <StatusBadge status="Went Below Minimum" />
     }
+
+    if (error) return <EmptyState error title="Records couldn’t be loaded" description="Please try again to refresh this view."><button type="button" className="rounded-xl border bg-card px-4 py-2 text-sm font-semibold" onClick={() => refetch()}>Try again</button></EmptyState>
 
     return (
         <div>
             <Card>
-                <CardContent className='flex flex-col gap-2'>
-                    <Table>
+                <CardContent className='flex flex-col gap-0 p-0 sm:p-0'>
+                    <PanelHeading title="Cashout history" description="Review withdrawal requests and their payment details." /><Table>
                         <TableHeader>
-                            <TableRow className='text-xs sm:text-sm'>
+                            <TableRow className='text-sm'>
                                 <TableHead className='min-w-36'>Transaction Hash</TableHead>
                                 <TableHead className='min-w-28'>Status</TableHead>
                                 <TableHead className='min-w-44'>Account Name</TableHead>
@@ -56,11 +59,11 @@ const CashoutHistory = () => {
                         <TableBody>
                             {currentTable && currentTable.length > 0 ?
                                 currentTable.map((obj) => (
-                                    <TableRow key={obj.id} className='text-muted-foreground hover:text-foreground text-xs md:text-sm'>
+                                    <TableRow key={obj.id} className='text-foreground text-sm'>
                                         <TableCell onClick={() => copyText(obj.transaction_hash)} className='cursor-pointer'>
                                             {obj.transaction_hash.substring(0, 10)}....
                                         </TableCell>
-                                        <TableCell>{obj.status}</TableCell>
+                                        <TableCell><StatusBadge status={obj.status} /></TableCell>
                                         <TableCell>{obj.account_name}</TableCell>
                                         <TableCell>{obj.account_number}</TableCell>
                                         <TableCell>{obj.payment_method}</TableCell>
@@ -70,12 +73,12 @@ const CashoutHistory = () => {
                                 ))
                                 :
                                 <TableRow>
-                                    <TableCell>No Data</TableCell>
+                                    <TableCell colSpan={7}><EmptyState loading={isLoading} title={isLoading ? "Loading cashouts" : "No cashouts yet"} description={isLoading ? undefined : "Your withdrawal requests will appear here."} /></TableCell>
                                 </TableRow>
                             }
                         </TableBody>
                     </Table>
-                    <div className='w-full text-center text-xs sm:text-sm text-muted-foreground'>Snapshot History</div>
+
                     <TablePagination data={data || []} />
                 </CardContent>
             </Card>

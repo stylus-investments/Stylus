@@ -80,7 +80,7 @@ const BuySPHP = () => {
             <AlertDialogTrigger asChild>
                 <Button className='min-w-28 w-28'>Cash in</Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className='w-full max-w-96 max-h-[600px] overflow-y-auto'>
+            <AlertDialogContent className='max-w-md'>
                 {formData.status === 1 &&
                     <SPHPSelectPayment
                         closeOrder={closeOrder}

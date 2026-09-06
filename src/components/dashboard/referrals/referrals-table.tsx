@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState, PanelHeading, StatusBadge } from '@/components/dashboard/ui/dashboard-ui';
 import React, { useEffect, useState } from 'react'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import usePaginationStore from '@/state/paginationStore';
@@ -12,13 +13,13 @@ import { socket } from '@/lib/socket';
 
 const ReferralsTable = () => {
 
-    const { data, isLoading } = trpc.referral.getReferals.useQuery(undefined, {
+    const { data, isLoading, error, refetch } = trpc.referral.getReferals.useQuery(undefined, {
         refetchOnMount: false
     })
 
     const pokeUser = trpc.notification.pokeUser.useMutation({
         onSuccess: (data) => {
-            toast.success("Success! poke send")
+            toast.success("Reminder sent")
             socket.emit("new-notif", { user_id: data.user_id })
 
             const previousPokes = localStorage.getItem("poke")
@@ -86,8 +87,8 @@ const ReferralsTable = () => {
 
                 if (!isThirtyDaysOrMore) {
                     return (
-                        <Button disabled className='h-7' variant={'secondary'}>
-                            Poke!
+                        <Button disabled variant="outline" size="sm">
+                            Send reminder
                         </Button>
                     )
                 }
@@ -95,9 +96,9 @@ const ReferralsTable = () => {
         }
 
         return (
-            <Button disabled={pokeUser.isPending} className='h-7' onClick={async () => pokeUser.mutateAsync({
+            <Button disabled={pokeUser.isPending} variant="outline" size="sm" onClick={async () => pokeUser.mutateAsync({
                 user_id: user_id
-            })}>Poke!</Button>
+            })}>Send reminder</Button>
         )
     }
 
@@ -119,25 +120,27 @@ const ReferralsTable = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data, currentPage])
 
+    if (error) return <EmptyState error title="Records couldn’t be loaded" description="Please try again to refresh this view."><button type="button" className="rounded-xl border bg-card px-4 py-2 text-sm font-semibold" onClick={() => refetch()}>Try again</button></EmptyState>
+
     return (
         <>
             {isLoading ? <ReferalTableSkeleton /> :
                 <Card>
-                    <CardContent className='flex flex-col gap-2'>
-                        <Table>
+                    <CardContent className='flex flex-col gap-0 p-0 sm:p-0'>
+                        <PanelHeading title="Referral activity" description="Plans and rewards from the people you invited." /><Table>
                             <TableHeader>
-                                <TableRow className='text-xs sm:text-sm'>
+                                <TableRow className='text-sm'>
                                     <TableHead className='min-w-40'>Email</TableHead>
                                     <TableHead className='min-w-28'>Total Plans</TableHead>
                                     <TableHead className='min-w-28'>Unpaid Plans</TableHead>
                                     <TableHead className='min-w-28'>Reward (sPHP)</TableHead>
-                                    <TableHead className='min-w-32'>Operation</TableHead>
+                                    <TableHead className='min-w-32'>Action</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {currentTable && currentTable.length > 0 ?
                                     currentTable.map((user, i) => (
-                                        <TableRow key={i} className='text-muted-foreground hover:text-foreground text-xs md:text-sm'>
+                                        <TableRow key={i} className='text-foreground text-sm'>
                                             <TableCell>
                                                 {`${user.email.slice(0, 4)}****${user.email.slice(8, -10)}`}@{user.email.split('@')[1]}
                                             </TableCell>
@@ -151,12 +154,12 @@ const ReferralsTable = () => {
                                     ))
                                     :
                                     <TableRow>
-                                        <TableCell>No Data</TableCell>
+                                        <TableCell colSpan={5}><EmptyState title="No referral activity yet" description="Share your invitation link to start building your network." /></TableCell>
                                     </TableRow>
                                 }
                             </TableBody>
                         </Table>
-                        <div className='w-full text-center text-xs sm:text-sm text-muted-foreground'>Referral Rewards</div>
+
                         <TablePagination data={data || []} />
                     </CardContent>
                 </Card>
@@ -169,20 +172,20 @@ const ReferalTableSkeleton = () => {
 
     return (
         <Card>
-            <CardContent className='flex flex-col gap-2'>
+            <CardContent className='flex flex-col gap-0 p-0 sm:p-0'>
                 <Table>
                     <TableHeader>
-                        <TableRow className='text-xs sm:text-sm'>
+                        <TableRow className='text-sm'>
                             <TableHead className='min-w-44'>Name</TableHead>
                             <TableHead className='min-w-28'>Total Plans</TableHead>
                             <TableHead className='min-w-28'>Unpaid Plans</TableHead>
                             <TableHead className='min-w-28'>Reward (sPHP)</TableHead>
-                            <TableHead className='min-w-32 text-right'>Operation</TableHead>
+                            <TableHead className='min-w-32 text-right'>Action</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {[1, 2, 3, 4, 5, 6, 7].map(skel => (
-                            <TableRow key={skel} className='text-muted-foreground hover:text-foreground text-xs md:text-sm'>
+                            <TableRow key={skel} className='text-foreground text-sm'>
                                 <TableCell>
                                     <Skeleton className='w-44 h-7' />
                                 </TableCell>
@@ -202,7 +205,7 @@ const ReferalTableSkeleton = () => {
                         ))}
                     </TableBody>
                 </Table>
-                <div className='w-full text-center text-xs sm:text-sm text-muted-foreground'>Referral Rewards</div>
+
                 <TablePagination data={[]} />
             </CardContent>
         </Card>

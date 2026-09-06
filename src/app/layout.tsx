@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./app-ui.css";
+import AppFrame from "@/components/app/app-frame";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { Toaster } from "@/components/ui/sonner"
 import TrpcProvider from "./_trpc/TrpcProvider";
@@ -34,7 +36,7 @@ export default function RootLayout({
                 enableSystem
                 disableTransitionOnChange
               >
-                {children}
+                <AppFrame>{children}</AppFrame>
                 <Toaster />
               </ThemeProvider>
             </TrpcProvider>

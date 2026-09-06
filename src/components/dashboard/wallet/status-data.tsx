@@ -1,22 +1,6 @@
-import React from 'react'
-import { Separator } from '@/components/ui/separator'
 import StakingData from '../liquid-staking/staking-data'
-import { Label } from '@/components/ui/label'
 import SnapshotHistory from '../grow-rewards/snapshot-history'
 import AccountStatus from '../account-status'
-import LabelSeparator from '@/components/ui/label-separator'
-const StatusData = () => {
-    return (
-        <div className='flex flex-col gap-10'>
-            <LabelSeparator text='ACCOUNT STATUS' />
-            <AccountStatus />
-            <SnapshotHistory />
-            <LabelSeparator text='LIQUID STAKING' />
-
-        
-            <StakingData />
-        </div>
-    )
+export default function StatusData() {
+  return <div className="space-y-7"><section><h2 className="mb-4 text-lg font-semibold">Account overview</h2><AccountStatus /></section><section><h2 className="mb-4 text-lg font-semibold">Your staking position</h2><StakingData /></section><section><h2 className="mb-4 text-lg font-semibold">Snapshot history</h2><SnapshotHistory /></section></div>
 }
-
-export default StatusData

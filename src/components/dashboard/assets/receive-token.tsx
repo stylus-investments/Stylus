@@ -1,67 +1,22 @@
 'use client'
-import React, { useRef, useState } from 'react';
-import { AlertDialog, AlertDialogContent, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
-import { ArrowDown } from 'lucide-react';
-import { Label } from '@/components/ui/label';
-import { QRCode } from 'react-qrcode-logo';
-import { usePrivy } from '@privy-io/react-auth';
-import useGlobalStore from '@/state/globalStore';
-import { toast } from 'sonner';
+import { useRef, useState } from 'react'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
+import { ArrowDown, Copy, Download } from 'lucide-react'
+import { QRCode } from 'react-qrcode-logo'
+import { usePrivy } from '@privy-io/react-auth'
+import { toast } from 'sonner'
+import { ActionButton } from '../ui/dashboard-ui'
 
-const ReceiveToken = () => {
-
-    const [open, setOpen] = useState(false)
-    const { user } = usePrivy()
-    const qrRef = useRef<any>(null)
-    const { copyText } = useGlobalStore()
-    const download = () => {
-        qrRef.current.download('png', "wallet_address")
-        toast.success("Success! QR has been downloaded.")
-    }
-
-    return (
-        <div>
-            <AlertDialog open={open} onOpenChange={setOpen}>
-                <AlertDialogTrigger asChild>
-                    <div className='flex flex-col gap-1.5 items-center'>
-                        <Button className='w-11 h-11 p-0 rounded-full' variant={'secondary'}>
-                            <ArrowDown size={20} />
-                        </Button>
-                        <Label className='text-sm font-normal'>Receive</Label>
-                    </div>
-                </AlertDialogTrigger>
-                <AlertDialogContent className='w-full max-w-96 flex flex-col items-center'>
-                    <QRCode
-                        value={user?.wallet?.address}
-                        logoImage='/icons/logo/logo.png'
-                        logoHeight={75}
-                        ref={qrRef}
-                        logoWidth={75}
-                        size={300}
-                        logoPaddingStyle='circle'
-                    />
-                    <div className='flex items-center gap-5 justify-between p-3 border w-full rounded-xl'>
-                        <div className='flex flex-col gap-1'>
-                            <div className='font-bold text-muted-foreground'>Your Wallet Address</div>
-                            <Label>{`${user?.wallet?.address?.slice(0, 6)}...${user?.wallet?.address?.slice(-4)}`}</Label>
-                        </div>
-                        <Button onClick={() => copyText(user?.wallet?.address || "", "Wallet address has ben copied.")}>Copy</Button>
-                    </div>
-                    <small className='text-muted-foreground text-center'>
-                        Use this address for receiving tokens and NFTs on Ethereum,Base,Polygon,Avalanche,Arbitrum, and other compatible networks.
-                        Transactions may take a few minutes to complete.
-                    </small>
-                    <div className='flex flex-row items-center w-full gap-5'>
-                        <Button variant={'secondary'} className='w-full' onClick={() => setOpen(false)}>
-                            Close
-                        </Button>
-                        <Button className='w-full' onClick={download}>Download QR</Button>
-                    </div>
-                </AlertDialogContent>
-            </AlertDialog>
-        </div>
-    )
+export default function ReceiveToken() {
+  const [open, setOpen] = useState(false)
+  const { user } = usePrivy()
+  const qrRef = useRef<QRCode>(null)
+  const address = user?.wallet?.address
+  return <Dialog open={open} onOpenChange={setOpen}><DialogTrigger asChild><ActionButton icon={ArrowDown} label="Receive" description="Get your address" /></DialogTrigger><DialogContent className="max-w-md"><DialogHeader><DialogTitle>Receive tokens</DialogTitle><DialogDescription>Share your wallet address or scan this code to send tokens to your wallet.</DialogDescription></DialogHeader>
+    <div className="mx-auto rounded-2xl border bg-white p-3">{address ? <QRCode value={address} logoImage="/icons/logo/logo.png" logoHeight={44} logoWidth={44} ref={qrRef} size={216} logoPaddingStyle="circle" /> : <p role="status" className="p-8 text-sm text-gray-600">Loading wallet address…</p>}</div>
+    <div className="rounded-xl border bg-background p-4"><p className="mb-2 text-xs font-medium text-muted-foreground">Your wallet address</p><p className="break-all font-mono text-xs leading-6">{address || 'Connecting…'}</p></div>
+    <p className="rounded-xl bg-secondary p-4 text-xs leading-6 text-muted-foreground">Stylus displays supported assets on Base. Check the token and network before sending funds.</p>
+    <div className="grid grid-cols-2 gap-3"><Button variant="outline" disabled={!address} onClick={() => { qrRef.current?.download('png', 'wallet_address'); toast.success('QR code downloaded') }}><Download size={16} />Save QR</Button><Button disabled={!address} onClick={async () => { try { await navigator.clipboard.writeText(address!); toast.success('Wallet address copied') } catch { toast.error('Could not copy the address') } }}><Copy size={16} />Copy address</Button></div>
+  </DialogContent></Dialog>
 }
-
-export default ReceiveToken

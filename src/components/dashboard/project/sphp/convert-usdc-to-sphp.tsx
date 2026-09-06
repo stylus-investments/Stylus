@@ -106,7 +106,7 @@ const ConvertUsdcToSPHP = () => {
       //   tokenOutAddress: SPHP,
       //   amountInRaw: amount
       // });
-      
+
       // const tokenContract = new ethers.Contract(tokenAddress, ABI, signer);
       // const decimals = await tokenContract.decimals();
       // // Get the user's balance
@@ -192,7 +192,7 @@ const ConvertUsdcToSPHP = () => {
         <AlertDialogTrigger asChild>
           <Button className="w-28">Convert</Button>
         </AlertDialogTrigger>
-        <AlertDialogContent className="max-w-96">
+        <AlertDialogContent className="max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle>Cash in SPHP using USDC</AlertDialogTitle>
             <AlertDialogDescription>
@@ -238,7 +238,7 @@ const ConvertUsdcToSPHP = () => {
                   <FormItem>
                     <FormLabel>Amount</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="Amount" {...field} />
+                      <Input type="number" placeholder="0.00" inputMode="decimal" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

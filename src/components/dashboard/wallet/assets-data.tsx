@@ -1,258 +1,38 @@
 'use client'
-import React from 'react'
-import Image from 'next/image';
-import { Label } from '@/components/ui/label';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import useBalanceStore from '@/state/balanceStore';
-import { availableCurrencies } from '@/constant/availableCurrency';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import Link from 'next/link';
-import { trpc } from '@/app/_trpc/client';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useRouter } from 'next-nprogress-bar';
-const AssetsData = () => {
+import Image from 'next/image'
+import Link from 'next/link'
+import { ChevronRight, Search } from 'lucide-react'
+import { useState } from 'react'
+import { trpc } from '@/app/_trpc/client'
+import useBalanceStore from '@/state/balanceStore'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { EmptyState, PanelHeading } from '../ui/dashboard-ui'
 
-  const { data } = trpc.dashboard.getWalletData.useQuery()
-
-  const assets = data?.balances.assets
-
-  const router = useRouter()
-
+const icons: Record<string, string> = { sPHP: 'sphp.svg', sBTC: 'sbtc.svg', sHARD: 'sbtc.svg', sAVE: 'save.svg', USDC: 'usdc.png' }
+export default function AssetsData() {
+  const { data, isLoading, error, refetch } = trpc.dashboard.getWalletData.useQuery()
   const { currency, showBalance } = useBalanceStore()
-
-  const returnAssetIcon = (symbol: string | undefined) => {
-
-    switch (symbol) {
-      case 'sPHP':
-        return '/icons/token/sphp.svg'
-      case 'sBTC':
-        return '/icons/token/sbtc.svg'
-      case 'sAVE':
-        return '/icons/token/save.svg'
-      case 'USDC':
-        return '/icons/token/usdc.png'
-    }
-    return '/icons/logo/logo.svg'
+  const [search, setSearch] = useState('')
+  const assets = data?.balances.assets.filter(asset => `${asset.name} ${asset.symbol}`.toLowerCase().includes(search.toLowerCase()))
+  const money = (value: string | number | undefined, precision = 2) => {
+    if (!showBalance) return '••••••'
+    if (value === undefined) return '—'
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: precision, maximumFractionDigits: precision }).format(Number(value))
   }
-
-  const smallScreen = (
-    <div className='flex flex-col w-full md:hidden'>
-      {
-        assets && assets.length > 0 ? assets.map((asset, i) => (
-          <Link
-            href={`/dashboard/wallet/assets/${asset?.address}?tokenLogo=${encodeURIComponent(asset.logo)}&tokenSymbol=${encodeURIComponent(asset.symbol)}&tokenName=${encodeURIComponent(asset.name)}`}
-            className="flex hover:bg-muted items-center justify-between px-3 py-4 border-b w-full"
-            key={i}
-          >
-            <div className='flex iems-start gap-2.5'>
-              <Image src={returnAssetIcon(asset?.symbol)} width={20} height={20} alt={asset?.name || ""} className='rounded-full max-h-[20px] max-w-[20px]' />
-              <div className='flex flex-col gap-3'>
-                <Label className='text-lg -mt-1.5'>{asset?.symbol}</Label>
-                <div className='text-muted-foreground text-xs -mt-2'>{asset?.name}</div>
-                <div className='text-xs text-muted-foreground'>
-                  24h change
-                </div>
-                <div className='text-xs'>
-                  Total Value
-                </div>
-              </div>
-            </div>
-            <div className='flex flex-col gap-2.5 text-right'>
-              <Label className='text-base -mt-1.5'>
-                {!showBalance ? "******" :
-                  asset?.amount ? Number(asset?.amount).toLocaleString('en-US', { minimumFractionDigits: 6, maximumFractionDigits: 6 }) : ''
-                }
-              </Label>
-              <div className='text-muted-foreground text-xs -mt-2'>
-                {asset?.value_array.map((obj, i) => {
-                  if (obj.currency === currency) {
-                    // Find the matching currency object
-                    const matchingCurrency = availableCurrencies.find(currency => currency.currency === obj.currency);
-                    if (!showBalance) return "******"
-                    return (
-                      <div className='flex items-center w-full justify-end' key={i}>
-                        {matchingCurrency && (
-                          <FontAwesomeIcon icon={matchingCurrency.icon} width={15} height={15} />
-                        )}
-                        <div>
-                          {(Number(obj.amount)).toLocaleString('en-US', { minimumFractionDigits: 6, maximumFractionDigits: 6 })}
-                        </div>
-                      </div>
-                    );
-                  }
-                })}
-              </div>
-              <div className={`text-xs ${Number(asset?.change) > 0 ? "text-green-500" : "text-red-500"}`}>
-                {Number(asset?.change) > 0 ? "+" : ""}{asset?.change}%
-              </div>
-              <div className='text-md'>
-                {asset?.total_value_array.map((obj, i) => {
-                  if (obj.currency === currency) {
-                    // Find the matching currency object
-                    const matchingCurrency = availableCurrencies.find(currency => currency.currency === obj.currency);
-                    if (!showBalance) return "********"
-                    return (
-                      <div className='flex items-center w-full' key={i}>
-                        {matchingCurrency && (
-                          <FontAwesomeIcon icon={matchingCurrency.icon} width={15} height={15} />
-                        )}
-                        <div>
-                          {(Number(obj.amount)).toLocaleString('en-US', { minimumFractionDigits: 6, maximumFractionDigits: 6 })}
-                        </div>
-                      </div>
-                    );
-                  }
-                })}
-              </div>
-            </div>
-          </Link>
-        )) : assets && assets.length === 0 ?
-          <div className='flex justify-center pt-20'>No Data.</div>
-          :
-          <AssetSkeletonSMall />
-      }
-    </div>
-  )
-
-  const largeScreen = (
-    <div className='hidden md:block'>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Value</TableHead>
-            <TableHead>24h Change</TableHead>
-            <TableHead>Amount</TableHead>
-            <TableHead>Total Value</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {
-            assets && assets.length > 0 ? assets.map((asset, i) => (
-              <TableRow key={i} onClick={() => router.push(`/dashboard/wallet/assets/${asset?.address}?tokenLogo=${encodeURIComponent(asset.logo)}&tokenSymbol=${encodeURIComponent(asset.symbol)}&tokenName=${encodeURIComponent(asset.name)}`)} className='cursor-pointer'>
-                <TableCell className='flex gap-2 items-center'>
-                  <Image src={returnAssetIcon(asset?.symbol)} alt={asset?.name || ""} width={25} height={25} className='rounded-full' />
-                  <Label>{asset?.symbol}</Label>
-                </TableCell>
-                <TableCell>
-                  {asset?.value_array.map((obj, i) => {
-                    if (obj.currency === currency) {
-                      // Find the matching currency object
-                      const matchingCurrency = availableCurrencies.find(currency => currency.currency === obj.currency);
-                      if (!showBalance) return "********"
-
-                      return (
-                        <div className='flex items-center' key={i}>
-                          {matchingCurrency && (
-                            <FontAwesomeIcon icon={matchingCurrency.icon} width={15} height={15} />
-                          )}
-                          <div>
-                            {(Number(obj.amount)).toLocaleString('en-US', { minimumFractionDigits: 6, maximumFractionDigits: 6 })}
-                          </div>
-                        </div>
-                      );
-                    }
-                  })}
-                </TableCell>
-                <TableCell className={`${Number(asset?.change) > 0 ? "text-green-500" : "text-red-500"}`}>
-                  {Number(asset?.change) > 0 ? "+" : ""}{asset?.change}%
-                </TableCell>
-                <TableCell>
-                  {!showBalance ? "********" :
-                    asset?.amount ? Number(asset?.amount).toLocaleString('en-US', { minimumFractionDigits: 6, maximumFractionDigits: 6 }) : ''
-                  }
-                </TableCell>
-                <TableCell>
-                  {asset?.total_value_array.map((obj, i) => {
-                    if (obj.currency === currency) {
-                      // Find the matching currency object
-                      const matchingCurrency = availableCurrencies.find(currency => currency.currency === obj.currency);
-                      if (!showBalance) return "********"
-
-                      return (
-                        <div className='flex items-center w-full' key={i}>
-                          {matchingCurrency && (
-                            <FontAwesomeIcon icon={matchingCurrency.icon} width={15} height={15} />
-                          )}
-                          <div>
-                            {(Number(obj.amount)).toLocaleString('en-US', { minimumFractionDigits: 6, maximumFractionDigits: 6 })}
-                          </div>
-                        </div>
-                      );
-                    }
-                  })}
-                </TableCell>
-              </TableRow>
-            )) :
-              assets && assets.length === 0 ?
-                <TableRow>
-                  <TableCell>No Data</TableCell>
-                </TableRow>
-                :
-                <AssetSkeletonLarge />
-          }
-        </TableBody>
-      </Table>
-    </div>
-  )
-
-  return (
-    <div className='w-full'>
-      {smallScreen}
-      {largeScreen}
-    </div>
-  )
+  const change = (value: string | number) => <span className={`text-xs font-medium ${Number(value) > 0 ? 'text-emerald-700 dark:text-emerald-400' : Number(value) < 0 ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}>{Number(value) > 0 ? '+' : ''}{Number(value).toFixed(2)}%</span>
+  return <section className="dashboard-section overflow-hidden">
+    <PanelHeading title="Your assets" description="Balances and market prices for your wallet."><div className="relative w-full sm:w-56"><Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Search assets" placeholder="Search assets" value={search} onChange={e => setSearch(e.target.value)} className="h-10 pl-9" /></div></PanelHeading>
+    {isLoading ? <EmptyState loading title="Loading your assets" description="Fetching the latest wallet balances." /> : error ? <EmptyState error title="Assets couldn’t be loaded" description="Try again to refresh your wallet."><Button variant="outline" onClick={() => refetch()}>Try again</Button></EmptyState> : !assets?.length ? <EmptyState title={search ? 'No matching assets' : 'No assets yet'} description={search ? 'Try another token name or symbol.' : 'Receive supported tokens to see your balances here.'} /> : <>
+      <div className="divide-y border-t md:hidden">{assets.map(asset => <Link key={asset.address} href={`/dashboard/wallet/assets/${asset.address}?${new URLSearchParams({ tokenLogo: asset.logo, tokenSymbol: asset.symbol, tokenName: asset.name })}`} className="block px-5 py-5 transition hover:bg-muted/50">
+        <div className="flex items-center gap-3"><Image src={icons[asset.symbol] ? `/icons/token/${icons[asset.symbol]}` : '/icons/logo/logo.svg'} alt="" width={38} height={38} className="rounded-full" /><div className="min-w-0"><p className="text-sm font-semibold">{asset.symbol}</p><p className="mt-1 truncate text-xs text-muted-foreground">{asset.name}</p></div><div className="ml-auto text-right"><p className="text-sm font-semibold">{money(asset.total_value_array.find(v => v.currency === currency)?.amount)}</p><p className="mt-1 text-xs text-muted-foreground">{showBalance ? Number(asset.amount).toLocaleString('en-US', { maximumFractionDigits: 6 }) : '••••••'} {asset.symbol}</p></div><ChevronRight size={15} className="text-muted-foreground" /></div>
+        <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground"><span>Price {money(asset.value_array.find(v => v.currency === currency)?.amount, 4)}</span><span>24h {change(asset.change)}</span></div>
+      </Link>)}</div>
+      <div className="hidden md:block"><Table><TableHeader><TableRow><TableHead>Asset</TableHead><TableHead className="text-right">Price</TableHead><TableHead className="text-right">24h change</TableHead><TableHead className="text-right">Balance</TableHead><TableHead className="text-right">Total value</TableHead></TableRow></TableHeader><TableBody>{assets.map(asset => <TableRow key={asset.address}>
+        <TableCell><Link className="flex items-center gap-3 rounded-lg focus-visible:ring-2 focus-visible:ring-ring" href={`/dashboard/wallet/assets/${asset.address}?${new URLSearchParams({ tokenLogo: asset.logo, tokenSymbol: asset.symbol, tokenName: asset.name })}`}><Image src={icons[asset.symbol] ? `/icons/token/${icons[asset.symbol]}` : '/icons/logo/logo.svg'} alt="" width={36} height={36} className="rounded-full" /><span><span className="block font-semibold">{asset.symbol}</span><span className="mt-1 block text-xs text-muted-foreground">{asset.name}</span></span><ChevronRight size={14} className="text-muted-foreground" /></Link></TableCell>
+        <TableCell className="text-right">{money(asset.value_array.find(v => v.currency === currency)?.amount, 4)}</TableCell><TableCell className="text-right">{change(asset.change)}</TableCell><TableCell className="text-right">{showBalance ? Number(asset.amount).toLocaleString('en-US', { maximumFractionDigits: 6 }) : '••••••'}</TableCell><TableCell className="text-right font-semibold">{money(asset.total_value_array.find(v => v.currency === currency)?.amount)}</TableCell>
+      </TableRow>)}</TableBody></Table></div>
+    </>}
+  </section>
 }
-
-const AssetSkeletonSMall = () => {
-  return [1, 2, 3, 4].map(item => (
-    <div className='flex items-center justify-between px-3 py-4 border-b w-full' key={item}>
-      <div className='flex iems-start gap-2.5'>
-        <Skeleton className='h-6 w-6 rounded-full' />
-        <div className='flex flex-col gap-3'>
-          <Skeleton className='w-20 h-4' />
-          <Skeleton className='w-28 h-5' />
-          <div className='text-xs text-muted-foreground'>
-            24h change
-          </div>
-          <div className='text-xs'>
-            Total Value
-          </div>
-        </div>
-      </div>
-      <div className='flex flex-col gap-2.5 text-right'>
-        <Skeleton className='w-24 h-5' />
-        <div className='text-muted-foreground text-xs -mt-2'>
-          <Skeleton className='w-24 h-4' />
-        </div>
-        <Skeleton className='w-24 h-3' />
-        <Skeleton className='w-24 h-3' />
-      </div>
-    </div>
-  ))
-}
-
-const AssetSkeletonLarge = () => {
-
-  return [1, 2, 3, 4].map(item => (
-    <TableRow key={item}>
-      <TableCell>
-        <Skeleton className='h-7 w-32' />
-      </TableCell>
-      <TableCell>
-        <Skeleton className='h-7 w-28' />
-      </TableCell>
-      <TableCell>
-        <Skeleton className='h-7 w-24' />
-      </TableCell>
-      <TableCell>
-        <Skeleton className='h-7 w-28' />
-      </TableCell>
-      <TableCell>
-        <Skeleton className='h-7 w-32' />
-      </TableCell>
-    </TableRow>
-  ))
-}
-
-export default AssetsData

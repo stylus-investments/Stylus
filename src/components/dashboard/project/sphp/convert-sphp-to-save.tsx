@@ -190,15 +190,13 @@ const ConvertSphpToSave = () => {
     <div>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogTrigger asChild>
-          <Button className="w-full">Buy Save</Button>
+          <Button className="w-full">Convert to sAVE</Button>
         </AlertDialogTrigger>
-        <AlertDialogContent className="max-w-96">
+        <AlertDialogContent className="max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle>Convert sPHP to sAVE</AlertDialogTitle>
             <AlertDialogDescription>
-              <div>You are about to convert sPHP to sAVE.</div>
-              <Separator className="my-2" />
-              <Label>Minimum conversion: 100K SPHP</Label>
+              Enter the sPHP amount to convert. Minimum conversion: 100,000 sPHP.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
@@ -214,15 +212,15 @@ const ConvertSphpToSave = () => {
                   <FormItem>
                     <FormLabel>Amount</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="Amount" {...field} />
+                      <Input type="number" placeholder="0.00" inputMode="decimal" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               {form.watch("amount") && (
-                <Label className="pt-2">
-                  sAVE Conversion:{" "}
+                <Label className="rounded-xl border bg-background p-4 text-sm">
+                  Estimated sAVE:{" "}
                   {form.watch("amount") &&
                     phpRate.data &&
                     (

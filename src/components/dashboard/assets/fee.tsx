@@ -30,6 +30,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useWallets } from "@privy-io/react-auth";
 import { ethers } from "ethers";
 import { Coins, Infinity, LoaderCircle } from "lucide-react";
+import { ActionButton } from '../ui/dashboard-ui';
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -171,14 +172,9 @@ const Fee = () => {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <div className="flex flex-col gap-1.5 items-center">
-          <Button className="w-11 h-11 p-0 rounded-full" variant={"secondary"}>
-            <Coins />
-          </Button>
-          <Label className="text-sm font-normal">Fee</Label>
-        </div>
+        <ActionButton icon={Coins} label="Fees" description="Processing credits" />
       </AlertDialogTrigger>
-      <AlertDialogContent className="max-w-96">
+      <AlertDialogContent className="max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle>Processing Fee</AlertDialogTitle>
           <AlertDialogDescription>
@@ -197,7 +193,7 @@ const Fee = () => {
             <AlertDialogTrigger asChild>
               <Button>Recharge</Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="max-w-96">
+            <AlertDialogContent className="max-w-md">
               <AlertDialogHeader>
                 <AlertDialogTitle>
                   Convert SPHP into Processing Fee
@@ -221,7 +217,7 @@ const Fee = () => {
                         <FormControl>
                           <Input
                             type="number"
-                            placeholder="Amount"
+                            placeholder="0.00" inputMode="decimal"
                             {...field}
                           />
                         </FormControl>

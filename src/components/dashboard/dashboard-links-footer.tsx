@@ -1,23 +1,12 @@
-import { dashboardLinks } from '@/constant/dashboardLinks'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import Link from 'next/link'
-import React from 'react'
-import { Label } from '../ui/label'
-
-const DashboardLinksFooter = ({ currentPage }: { currentPage: string }) => {
-
-    return (
-        <div className='lg:hidden fixed z-50 w-screen right-0 padding border-t h-16 bottom-0 bg-card'>
-            <div className='flex items-center w-full text-muted-foreground h-full'>
-                {dashboardLinks.map((link, i) => (
-                    <Link href={link.link} key={i} className={`flex flex-col items-center cursor-pointer ${currentPage === link.label.toLocaleLowerCase() && "text-primary"} p-1 justify-center rounded-md w-full`}>
-                        <FontAwesomeIcon icon={link.icon} width={18} height={18} className='text-lg p-1' />
-                        <Label className='font-normal text-xs cursor-pointer'>{link.label}</Label>
-                    </Link>
-                ))}
-            </div>
-        </div>
-    )
+import { Wallet, Layers, Users, UserRound, Gift } from 'lucide-react'
+const links = [
+  { href: '/dashboard/wallet', value: 'wallet', label: 'Wallet', icon: Wallet },
+  { href: '/dashboard/project', value: 'project', label: 'Projects', icon: Layers },
+  { href: '/dashboard/referrals', value: 'referrals', label: 'Referrals', icon: Users },
+  { href: '/dashboard/reward', value: 'reward', label: 'Rewards', icon: Gift },
+  { href: '/dashboard/profile', value: 'profile', label: 'Profile', icon: UserRound },
+]
+export default function DashboardLinksFooter({ currentPage }: { currentPage: string }) {
+  return <nav aria-label="Mobile dashboard navigation" className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"><div className="mx-auto grid h-[72px] max-w-lg grid-cols-5 items-center gap-1">{links.map(({ href, value, label, icon: Icon }) => <Link key={value} href={href} aria-current={currentPage === value ? 'page' : undefined} className={`flex min-h-14 flex-col items-center justify-center gap-1.5 rounded-xl text-[10px] font-medium transition ${currentPage === value ? 'bg-primary/10 text-foreground' : 'text-muted-foreground hover:bg-secondary'}`}><Icon size={20} strokeWidth={currentPage === value ? 2.25 : 1.75} /><span>{label}</span></Link>)}</div></nav>
 }
-
-export default DashboardLinksFooter

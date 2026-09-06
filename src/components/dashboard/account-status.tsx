@@ -1,97 +1,10 @@
 'use client'
-import { Label } from '@/components/ui/label'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { faFlag, faCircleInfo, faUserEdit, faNotesMedical } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import React from 'react'
+import Link from 'next/link'
+import { ArrowUpRight, ShieldCheck, ClipboardList } from 'lucide-react'
 import { trpc } from '@/app/_trpc/client'
-import { Contact } from 'lucide-react'
-
-const AccountStatus = () => {
-
-    const { data: status } = trpc.dashboard.getUserAccountStatus.useQuery()
-    if (!status) return null
-
-    return (
-        <div className='flex flex-col'>
-            <div className='flex flex-col lg:flex-row w-full'>
-                <div className='flex flex-col gap-3 p-5 border rounded-t-lg lg:rounded-bl-lg lg:rounded-br-none lg:rounded-tr-none w-full'>
-                    <div className='text-muted-foreground flex items-center justify-between gap-3'>
-                        <div className='flex items-center gap-3'>
-                            <FontAwesomeIcon icon={faUserEdit} width={18} height={18} />
-                            <Label>
-                                Profile
-                            </Label>
-                        </div>
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger disabled>
-                                    <FontAwesomeIcon icon={faCircleInfo} width={16} height={16} className='hover:text-muted-foreground text-muted' />
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    Your profile status
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    </div>
-                    <div className='w-full'>
-                        <h1 className='font-black md:text-lg '>
-                            {status.userStatus.charAt(0).toUpperCase() + status.userStatus.slice(1).toLowerCase()}
-                        </h1>
-                    </div>
-                    <small className='text-muted-foreground'>Profile information</small>
-                </div>
-                {/* <div className='flex flex-col gap-3 p-5 border w-full'>
-                    <div className='text-muted-foreground flex items-center justify-between gap-3'>
-                        <div className='flex items-center gap-3'>
-                            <FontAwesomeIcon icon={faNotesMedical} width={18} height={18} />
-                            <Label>
-                                Insurance
-                            </Label>
-                        </div>
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger disabled>
-                                    <FontAwesomeIcon icon={faCircleInfo} width={16} height={16} className='hover:text-muted-foreground text-muted' />
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    Your health insurance status details. Make sure all information is current to ensure proper benefits.
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    </div>
-                    <h1 className='font-black md:text-lg'>
-                        {status.hasInsurance ? "Active" : "Inactive"}
-                    </h1>
-                    <small className='text-muted-foreground'>Health Insurance</small>
-                </div> */}
-                <div className='flex flex-col gap-3 p-5 border w-full rounded-b-lg lg:rounded-bl-none lg:rounded-tr-lg'>
-                    <div className='text-muted-foreground flex items-center justify-between gap-3'>
-                        <div className='flex items-center gap-3'>
-                            <Contact size={18} />
-                            <Label>
-                                Account
-                            </Label>
-                        </div>
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger disabled>
-                                    <FontAwesomeIcon icon={faCircleInfo} width={16} height={16} className='hover:text-muted-foreground text-muted' />
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    Your account health indicates any unpaid orders. Please review your orders to maintain a good standing.
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    </div>
-                    <h1 className='font-black md:text-lg'>
-                        {status.hasUnpaidOrders ? "Overdue" : "On Time"}
-                    </h1>
-                    <small className='text-muted-foreground'>Account Health</small>
-                </div>
-            </div>
-        </div>
-    )
+import { EmptyState, StatusBadge } from './ui/dashboard-ui'
+export default function AccountStatus() {
+  const { data, isLoading, error } = trpc.dashboard.getUserAccountStatus.useQuery()
+  if (!data) return <EmptyState loading={isLoading} error={!!error} title={error ? 'Account status unavailable' : 'Loading account status'} />
+  return <div className="grid gap-4 sm:grid-cols-2">{[{ icon: ShieldCheck, title: 'Profile verification', status: data.userStatus, description: 'Keep your identity and contact details up to date.', href: '/dashboard/profile', link: 'Manage profile' }, { icon: ClipboardList, title: 'Plan payments', status: data.hasUnpaidOrders ? 'Overdue' : 'On time', description: data.hasUnpaidOrders ? 'You have unpaid orders. Review your plan payments.' : 'No unpaid orders are currently reported.', href: '/dashboard/wallet/plans', link: 'View plans' }].map(({ icon: Icon, title, status, description, href, link }) => <section key={title} className="dashboard-section p-5 sm:p-6"><div className="flex items-center justify-between gap-3"><Icon size={20} className="text-muted-foreground" /><StatusBadge status={status} /></div><h3 className="mt-5 text-base font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p><Link href={href} className="mt-5 inline-flex items-center gap-2 text-xs font-semibold">{link}<ArrowUpRight size={14} /></Link></section>)}</div>
 }
-
-export default AccountStatus

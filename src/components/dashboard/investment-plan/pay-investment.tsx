@@ -107,7 +107,7 @@ const PayInvestmentPlan = ({
                     Pay Now
                 </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className='w-full max-w-96 max-h-[600px] overflow-y-auto'>
+            <AlertDialogContent className='max-w-md'>
                 {formData.status === 1 && <SelectPaymentMethod
                     setFormData={setFormData}
                     formData={formData}

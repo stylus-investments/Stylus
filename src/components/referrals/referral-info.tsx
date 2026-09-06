@@ -69,8 +69,7 @@ const ReferralInfo = () => {
     }
 
     const copyReferralLink = () => {
-        navigator.clipboard.writeText(`${process.env.NEXT_PUBLIC_URL}/join/${data?.referral_code}`)
-        toast.success("Referral Link Copied.")
+        navigator.clipboard.writeText(`${process.env.NEXT_PUBLIC_URL}/join/${data?.referral_code}`).then(() => toast.success("Referral link copied"), () => toast.error("Could not copy the link"))
     }
 
     useEffect(() => {
@@ -81,78 +80,24 @@ const ReferralInfo = () => {
     }, [data])
 
     return (
-        <div className='flex flex-col md:flex-row justify-center gap-5 w-full lg:w-4/5 2xl:w-2/3'>
-            <Card className='w-full'>
-                <CardContent className='pt-4 flex flex-col gap-4 w-full'>
-                    <div className='flex flex-col gap-3'>
-                        <div className='flex items-center gap-5'>
-                            <div className='flex flex-col gap-1.5 w-full'>
-                                <Label >Total Rewards</Label>
-                                <Input value={`₱ ${data?.total_reward || 0}`} readOnly />
-                            </div>
-                            <div className='flex flex-col gap-1.5 w-full'>
-                                <Label>Unclaimed Rewards</Label>
-                                <Input readOnly value={`₱ ${data?.unclaimed_reward || 0}`} />
-                            </div>
-                        </div>
-                        <div className='flex flex-col gap-1.5 w-full'>
-                            <Label>Referral Link</Label>
-                            <div className='w-full relative cursor-pointer' onClick={copyReferralLink}>
-                                <Input value={`${process.env.NEXT_PUBLIC_URL}/join/${data?.referral_code || "loading"}`} readOnly className='cursor-pointer' />
-                                <Copy size={20} className='w-10 bg-card absolute px-3 top-3 right-3 cursor-pointer text-primary' />
-                            </div>
-                        </div>
-                        <div className='flex items-center gap-5 w-full pt-2'>
-                            <Button className='w-full' variant={'secondary'} onClick={copyReferralLink}>Copy Link</Button>
-                            {/* <Button
-                                disabled={withdrawReferralReward.isPending}
-                                className='w-full'
-                                onClick={async () => {
-
-                                    const now = new Date();
-                                    const month = now.getMonth();
-
-                                    const lastDayOfMonth = new Date(now.getFullYear(), month + 1, 0).getDate();
-
-                                    const isQuarterEnd = (month === 2 || month === 5 || month === 8 || month === 11) && now.getDate() === lastDayOfMonth;
-
-                                    if (!isQuarterEnd) {
-                                        return toast.error("Withdrawals can only be made on the last day of the month at the end of each quarter.");
-                                    }
-                                    if (data.unclaimed_reward < 100) return toast.error("Minimum payout is ₱100")
-                                    await withdrawReferralReward.mutateAsync()
-
-                                }}>
-                                {withdrawReferralReward.isPending ? <LoaderCircle size={18} className='animate-spin' /> : "Withdraw"}
-                            </Button> */}
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
-            <Card className='w-full'>
-                <CardContent className='pt-4 w-full'>
-                    <form className='flex flex-col gap-3' onSubmit={updatePaymentInfo}>
-                        <div className='flex items-center gap-5'>
-                            <div className='flex flex-col gap-1.5'>
-                                <Label htmlFor='payment_method'>Method</Label>
-                                <Input value={data?.payment_method || "loading"} readOnly />
-                            </div>
-                            <div className='flex flex-col gap-1.5 w-full'>
-                                <Label htmlFor='account_number'>Account Number</Label>
-                                <Input name='account_number' type='number' value={formData.account_number} onChange={handleChange} />
-                            </div>
-                        </div>
-                        <div className='flex flex-col gap-1.5 w-full'>
-                            <Label htmlFor='account_name'>Account Name</Label>
-                            <Input name='account_name' value={formData.account_name} onChange={handleChange} />
-                        </div>
-
-                        <div className='flex items-center gap-5 w-full pt-2'>
-                            <Button className='w-full lg:w-1/2 lg:ml-auto' disabled={isPending}>{isPending ? <LoaderCircle className='animate-spin' size={18} /> : "Update"}</Button>
-                        </div>
-                    </form>
-                </CardContent>
-            </Card>
+        <div className="grid w-full gap-5 xl:grid-cols-2">
+            <section className="dashboard-section p-5 sm:p-6">
+                <h2 className="text-base font-semibold">Your referral rewards</h2>
+                <p className="mt-1 text-sm text-muted-foreground">An overview of the rewards from your network.</p>
+                <dl className="mt-6 grid grid-cols-2 gap-4">
+                    <div className="rounded-xl bg-background p-4"><dt className="text-xs text-muted-foreground">Total rewards</dt><dd className="mt-3 text-2xl font-semibold tracking-tight">{data ? `₱${Number(data.total_reward).toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '—'}</dd></div>
+                    <div className="rounded-xl bg-primary/10 p-4"><dt className="text-xs text-muted-foreground">Unclaimed</dt><dd className="mt-3 text-2xl font-semibold tracking-tight">{data ? `₱${Number(data.unclaimed_reward).toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '—'}</dd></div>
+                </dl>
+                <div className="mt-6 border-t pt-5"><Label htmlFor="referral-link">Your invitation link</Label><div className="mt-2 flex gap-2"><Input id="referral-link" value={data?.referral_code ? `${process.env.NEXT_PUBLIC_URL}/join/${data.referral_code}` : 'Loading your link…'} readOnly className="min-w-0 font-mono text-xs" /><Button type="button" disabled={!data?.referral_code} onClick={copyReferralLink} aria-label="Copy referral link" className="shrink-0"><Copy size={16} /><span className="hidden sm:inline">Copy</span></Button></div><p className="mt-3 text-xs leading-5 text-muted-foreground">Share this link to invite someone to Stylus.</p></div>
+            </section>
+            <section className="dashboard-section p-5 sm:p-6">
+                <h2 className="text-base font-semibold">Payout account</h2><p className="mt-1 text-sm text-muted-foreground">Keep your payment details up to date.</p>
+                <form className="mt-6 space-y-4" onSubmit={updatePaymentInfo}>
+                    <div className="grid gap-4 sm:grid-cols-[1fr_1.5fr]"><div className="space-y-2"><Label htmlFor="payment_method">Payment method</Label><Input id="payment_method" value={data?.payment_method || 'Loading…'} readOnly /></div><div className="space-y-2"><Label htmlFor="account_number">Account number</Label><Input id="account_number" name="account_number" inputMode="numeric" placeholder="11-digit account number" value={formData.account_number} onChange={handleChange} /></div></div>
+                    <div className="space-y-2"><Label htmlFor="account_name">Account holder</Label><Input id="account_name" name="account_name" placeholder="Full name on the account" value={formData.account_name} onChange={handleChange} /></div>
+                    <div className="flex justify-end border-t pt-4"><Button disabled={isPending || !data}>{isPending ? <><LoaderCircle className="animate-spin" size={16} />Saving…</> : 'Save payment details'}</Button></div>
+                </form>
+            </section>
         </div>
     )
 }

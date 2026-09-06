@@ -22,9 +22,9 @@ const AdminHeader = ({ currentPage }: {
     })
 
     const largeScreen = (
-        <div className='items-center gap-8 text-muted-foreground text-sm hidden lg:flex'>
+        <div className='items-center gap-2 text-muted-foreground text-sm hidden lg:flex'>
             {pages.map(link => (
-                <Link className={`hover:text-foreground ${currentPage === link.toLocaleLowerCase() && "text-foreground font-bold underline"}`} href={`/admin/${link.toLocaleLowerCase() !== 'admin' ? link.toLocaleLowerCase() : ""}`} key={link}>{link}</Link>
+                <Link className={`app-header-links hover:text-foreground ${currentPage === link.toLocaleLowerCase() && "text-foreground font-bold underline"}`} href={`/admin/${link.toLocaleLowerCase() !== 'admin' ? link.toLocaleLowerCase() : ""}`} key={link}>{link}</Link>
             ))}
             <div className='ml-3 flex items-center gap-4'>
                 <ToggleTheme />
@@ -46,7 +46,7 @@ const AdminHeader = ({ currentPage }: {
                 </SheetHeader>
                 <div className='flex flex-col gap-2 text-muted-foreground'>
                     {pages.map(link => (
-                        <Link className={`hover:text-foreground ${currentPage === link.toLocaleLowerCase() && "text-foreground font-bold underline"}`} href={`/admin/${link.toLocaleLowerCase() !== 'admin' ? link.toLocaleLowerCase() : ""}`} key={link}>{link}</Link>
+                        <Link className={`app-header-links hover:text-foreground ${currentPage === link.toLocaleLowerCase() && "text-foreground font-bold underline"}`} href={`/admin/${link.toLocaleLowerCase() !== 'admin' ? link.toLocaleLowerCase() : ""}`} key={link}>{link}</Link>
                     ))}
                     <Button onClick={() => signOut({ redirect: false })} className='mt-5'>
                         <LogOut size={16} className='hover:text-foreground' />
@@ -56,8 +56,8 @@ const AdminHeader = ({ currentPage }: {
         </Sheet>
     )
     return (
-        <div className='fixed top-0 left-0 w-full padding h-16 border-b flex items-center justify-between backdrop-blur z-20'>
-            <h1 className='font-[1000] text-2xl'>STYLUS</h1>
+        <div className='app-topbar border-b flex items-center justify-between z-20'>
+            <h1 className='text-sm font-semibold capitalize'>{currentPage === 'admin' ? 'Admin overview' : currentPage}</h1>
             {largeScreen}
             <div className='flex items-center gap-4 lg:hidden'>
                 <ToggleTheme />

@@ -95,12 +95,12 @@ const CreateInvestment = () => {
                 </AlertDialogHeader>
                 <form className='flex flex-col gap-5' onSubmit={createInvestment}>
 
-                    <div className='flex items-center w-full gap-5'>
+                    <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
 
                         <div className='flex flex-col gap-1.5 w-full'>
-                            <Label>Name</Label>
+                            <Label htmlFor="plan-name">Plan name</Label>
                             <Input
-                                value={formData.name}
+                                id="plan-name" placeholder="e.g. Long-term savings" value={formData.name}
                                 required
                                 onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} />
                         </div>
@@ -114,7 +114,7 @@ const CreateInvestment = () => {
                             }
                             }>
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Select Package" />
+                                    <SelectValue placeholder="Choose duration" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {data && data.length > 0 ? data.map(pckg => (
@@ -127,12 +127,12 @@ const CreateInvestment = () => {
                     {data && data.length > 0 && formData.package_id && data.map(obj => {
                         if (obj.id === formData.package_id) {
                             return (
-                                <div key={obj.id} className='flex items-center gap-5 w-full'>
+                                <div key={obj.id} className='grid grid-cols-2 gap-3 sm:grid-cols-3'>
                                     {obj.prices.map((price, i) => (
-                                        <Label key={i}
+                                        <button type="button" aria-pressed={formData.base_price === price} key={i}
                                             onClick={() => setFormData(prev => ({ ...prev, base_price: price }))}
-                                            className={`${formData.base_price === price ? "bg-primary" : "bg-muted"} w-full text-center rounded-md py-2.5 cursor-pointer`}>
-                                            ₱{price}</Label>
+                                            className={`${formData.base_price === price ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground"} w-full border text-center rounded-xl py-3 text-sm font-semibold transition hover:border-primary`}>
+                                            ₱{price.toLocaleString()}</button>
                                     ))}
                                 </div>
                             )
@@ -140,9 +140,9 @@ const CreateInvestment = () => {
                     })}
                     <div className='relative py-5'>
                         <Separator />
-                        <Label className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 px-5 bg-card lg:text-base">PERKS</Label>
+                        <Label className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 px-5 bg-card lg:text-base">Plan benefits</Label>
                     </div>
-                    {formData.package_id && <Label className='text-primary underline text-sm font-bold'>Full Disclosure of Perks</Label>}
+                    {formData.package_id && <Label className='text-sm font-semibold'>Included in this plan</Label>}
                     {data && data.length > 0 && formData.package_id && data.map(obj => {
                         if (obj.id === formData.package_id) {
                             return (
@@ -216,16 +216,16 @@ const CreateInvestment = () => {
                             }
                         })}
                             Payment</Label>
-                        <h1 className='text-xl font-[1000]'>₱ {formData.total_price}</h1>
+                        <h1 className='text-2xl font-semibold tracking-tight'>₱ {formData.total_price}</h1>
                     </div>
                     <Separator />
-                    {formData.base_price ? <div className='flex w-full items-center gap-5'>
+                    {formData.base_price ? <div className='flex w-full items-start gap-3 rounded-xl bg-secondary p-4'>
                         <Checkbox id='agree' required className='w-5 h-5' />
                         <Label htmlFor='agree'>With this plan, I agree to be paying {formData.total_price} PHP per month for the next {selectedDuration} years with the agreed benefits previewed on the plan creation.</Label>
                     </div> : null}
-                    <AlertDialogFooter className=' w-full flex-row flex items-center gap-10'>
+                    <AlertDialogFooter className='grid w-full grid-cols-2 gap-3'>
                         <Button className='w-full' variant={'secondary'} type='button' onClick={() => setOpen(false)}>Close</Button>
-                        <Button className='w-full' disabled={createInvestmentPlan.isPending}>{createInvestmentPlan.isPending ? <LoaderCircle size={18} className='animate-spin' /> : "Create"}</Button>
+                        <Button className='w-full' disabled={createInvestmentPlan.isPending}>{createInvestmentPlan.isPending ? <LoaderCircle size={18} className='animate-spin' /> : "Create plan"}</Button>
                     </AlertDialogFooter>
                 </form>
             </AlertDialogContent>

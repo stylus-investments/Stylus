@@ -20,17 +20,17 @@ const AdminAuthPage = () => {
     }, [session])
 
     return (
-        <div className='grid w-screen h-screen place-items-center px-5'>
-            <Card className='w-full sm:w-96'>
+        <div className='grid min-h-screen place-items-center px-5 py-12'>
+            <Card className='w-full max-w-md rounded-3xl shadow-xl shadow-black/[.03]'>
                 <CardHeader>
-                    <CardTitle className='text-center'>Admin Panel</CardTitle>
+                    <CardTitle className='text-3xl'>Admin sign in</CardTitle>
                     <CardDescription>Enter your username and password below to sign in.</CardDescription>
                 </CardHeader>
                 <CardContent className='flex flex-col gap-2'>
                     <LoginForm />
                     <Link href={'/'}>
                         <Button variant={'link'} className='px-0'>
-                            Navigate to homepage
+                            Back to Stylus
                         </Button>
                     </Link>
                 </CardContent>

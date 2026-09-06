@@ -184,7 +184,7 @@ const CashoutConvert = () => {
         <AlertDialogTrigger asChild>
           <Button className="w-28 min-w-28">Cash out</Button>
         </AlertDialogTrigger>
-        <AlertDialogContent className="max-w-96">
+        <AlertDialogContent className="max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle>Cashout Token</AlertDialogTitle>
             <AlertDialogDescription>
@@ -198,7 +198,7 @@ const CashoutConvert = () => {
               onSubmit={form.handleSubmit(onSubmit)}
               className="space-y-4 w-full"
             >
-              <div className="w-full flex items-center gap-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField
                   control={form.control}
                   name="token_name"
@@ -229,7 +229,7 @@ const CashoutConvert = () => {
                     <FormItem className="w-full">
                       <FormLabel>Payment Method</FormLabel>
                       <FormControl>
-                        <Input placeholder="Bank, Gcash, Etc.." {...field} />
+                        <Input placeholder="e.g. GCash or your bank" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -243,7 +243,7 @@ const CashoutConvert = () => {
                   <FormItem>
                     <FormLabel>Account Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Account Name" {...field} />
+                      <Input placeholder="Name on the receiving account" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -256,7 +256,7 @@ const CashoutConvert = () => {
                   <FormItem>
                     <FormLabel>Account Number</FormLabel>
                     <FormControl>
-                      <Input placeholder="Account Number" {...field} />
+                      <Input placeholder="Receiving account number" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -269,7 +269,7 @@ const CashoutConvert = () => {
                   <FormItem>
                     <FormLabel>Amount</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="Amount" {...field} />
+                      <Input type="number" placeholder="0.00" inputMode="decimal" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

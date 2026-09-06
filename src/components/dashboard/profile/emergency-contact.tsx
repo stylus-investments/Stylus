@@ -1,4 +1,5 @@
 "use client";
+import { StatusBadge } from '../ui/dashboard-ui';
 import { Button } from "@/components/ui/button";
 import { caller } from "@/app/_trpc/server";
 import Image from "next/image";
@@ -125,49 +126,13 @@ const EmergencyContact = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contactInfo]);
 
-  const returnStatus = () => {
-    if (contactInfo?.status) {
-      switch (contactInfo.status) {
-        case "INVALID":
-          return (
-            <Button
-              type="button"
-              variant={"destructive"}
-              className="flex items-center text-base gap-2"
-            >
-              <CircleOff size={18} />
-              Invalid
-            </Button>
-          );
-        case "PENDING":
-          return (
-            <Button
-              type="button"
-              variant={"secondary"}
-              className="flex items-center text-base gap-2"
-            >
-              <Clock size={18} />
-              Pending Verification
-            </Button>
-          );
-        case "VERIFIED":
-          return (
-            <Button type="button" className="flex items-center text-base gap-2">
-              <CircleCheckBig size={18} />
-              Verified
-            </Button>
-          );
-        default:
-          return null;
-      }
-    }
-  };
+  const returnStatus = () => contactInfo?.status ? <StatusBadge status={contactInfo.status} /> : null;
 
   if (!contactInfo) return null;
 
   return (
     <form
-      className="padding py-28 flex flex-col gap-10"
+      className="padding py-28 flex flex-col gap-7"
       onSubmit={updateOrCreateUserInfo}
     >
       <Breadcrumb>
@@ -183,8 +148,8 @@ const EmergencyContact = ({
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      <div className="flex flex-col gap-1 border-b pb-3">
-        <Label className="text-2xl font-black">Emergency Contact</Label>
+      <div className="flex flex-col gap-3 pb-2">
+        <h1 className="text-3xl font-semibold">Emergency contact</h1>
         <div className="w-full flex flex-wrap items-center justify-between gap-y-3">
           <div className="text-muted-foreground">
             Manage your emergency contact information.
@@ -198,21 +163,22 @@ const EmergencyContact = ({
           </div>
         )}
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 lg:gap-x-16 gap-8 w-full">
+      <div className="dashboard-form-section grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 w-full">
+        <div className="md:col-span-2 border-b pb-4"><h2 className="text-base font-semibold">Personal details</h2><p className="mt-1 text-sm text-muted-foreground">Use the details shown on your contact’s identity document.</p></div>
         <div className="flex flex-col w-full  gap-2">
-          <Label>Full Name</Label>
+          <Label>Full name</Label>
           <div className="w-full flex items-center gap-3">
             <Input
               required
-              name="first_name"
-              className="w-full cursor-pointer"
+              id="first_name" name="first_name" aria-label="First name" placeholder="First name" autoComplete="given-name"
+              className="w-full"
               value={formData.first_name}
               onChange={handleChange}
             />
             <Input
               required
-              name="last_name"
-              className="w-full cursor-pointer"
+              id="last_name" name="last_name" aria-label="Last name" placeholder="Last name" autoComplete="family-name"
+              className="w-full"
               value={formData.last_name}
               onChange={handleChange}
             />
@@ -232,8 +198,8 @@ const EmergencyContact = ({
             }
             required
             type="email"
-            name="email"
-            className="w-full cursor-pointer"
+            id="email" name="email" aria-label="Email address" placeholder="Email address" autoComplete="email"
+            className="w-full"
             value={formData.email}
             onChange={handleChange}
           />
@@ -246,21 +212,21 @@ const EmergencyContact = ({
           <Input
             required
             type="number"
-            name="age"
-            className="w-full cursor-pointer"
+            id="age" name="age" aria-label="Age" placeholder="Age" autoComplete="off"
+            className="w-full"
             value={formData.age}
             onChange={handleChange}
           />
           <small className="text-muted-foreground">
-            Please provide an age for verification purposes.
+            Used to verify your contact’s details.
           </small>
         </div>
         <div className="flex flex-col w-full  gap-2">
-          <Label htmlFor="mobile">Phone Number</Label>
+          <Label htmlFor="mobile">Phone number</Label>
           <Input
             required
-            name="mobile"
-            className="w-full cursor-pointer"
+            id="mobile" name="mobile" aria-label="Phone number" placeholder="Phone number" autoComplete="tel"
+            className="w-full"
             value={formData.mobile}
             onChange={handleChange}
           />
@@ -270,9 +236,9 @@ const EmergencyContact = ({
         </div>
 
         {contactInfo.status !== ProfileStatus.VERIFIED && (
-          <div className="flex flex-col gap-3 w-full ">
+          <div className="flex flex-col gap-3 w-full rounded-xl border border-dashed bg-background/50 p-4">
             <div className="w-full flex items-center justify-between">
-              <Label>Upload Valid ID (Front)</Label>
+              <Label>Identity document · front</Label>
               {(contactInfo.status === ProfileStatus["INCOMPLETE"] ||
                 contactInfo.status === ProfileStatus["INVALID"]) &&
                 formData.front_id && (
@@ -283,7 +249,7 @@ const EmergencyContact = ({
                       setFormData((prev) => ({ ...prev, front_id: "" }))
                     }
                   >
-                    Reupload
+                    Replace image
                   </Button>
                 )}
             </div>
@@ -331,7 +297,7 @@ const EmergencyContact = ({
                 alt="Front ID"
                 width={500}
                 height={200}
-                className="w-full flex bg-secondary h-64 object-contain"
+                className="w-full rounded-xl border bg-background h-48 object-contain"
               />
             )}
             <small className="text-muted-foreground">
@@ -340,9 +306,9 @@ const EmergencyContact = ({
           </div>
         )}
         {contactInfo.status !== ProfileStatus["VERIFIED"] && (
-          <div className="flex flex-col gap-3 w-full ">
+          <div className="flex flex-col gap-3 w-full rounded-xl border border-dashed bg-background/50 p-4">
             <div className="flex w-full items-center justify-between">
-              <Label>Upload Valid ID (Back)</Label>
+              <Label>Identity document · back</Label>
               {(contactInfo.status === ProfileStatus["INCOMPLETE"] ||
                 contactInfo.status === ProfileStatus["INVALID"]) &&
                 formData.back_id && (
@@ -353,7 +319,7 @@ const EmergencyContact = ({
                       setFormData((prev) => ({ ...prev, back_id: "" }))
                     }
                   >
-                    Reupload
+                    Replace image
                   </Button>
                 )}
             </div>
@@ -401,7 +367,7 @@ const EmergencyContact = ({
                 alt="Back ID"
                 width={500}
                 height={200}
-                className="w-full h-64 object-contain bg-secondary"
+                className="w-full rounded-xl border h-48 object-contain bg-background"
               />
             )}
             <small className="text-muted-foreground">
@@ -411,12 +377,13 @@ const EmergencyContact = ({
         )}
       </div>
 
-      <div className="border-t pt-5 w-full flex items-center gap-5 flex-col md:gap-8 md:flex-row">
+      <div className="dashboard-form-section w-full flex items-end gap-5 flex-col md:gap-8 md:flex-row">
         <div className="flex flex-col w-full  gap-2">
-          <Label htmlFor="birth_date">Birth Date</Label>
+          <Label htmlFor="birth_date">Date of birth</Label>
           <Popover>
             <PopoverTrigger asChild>
               <Button
+                type="button" aria-label="Choose date of birth"
                 variant={"outline"}
                 className={cn(
                   "w-full justify-start text-left font-normal",
@@ -435,7 +402,7 @@ const EmergencyContact = ({
               <Calendar
                 fromYear={1960}
                 captionLayout="dropdown-buttons"
-                toYear={2025}
+                toYear={new Date().getFullYear()}
                 mode="single"
                 selected={new Date(formData.birth_date)}
                 onSelect={(date) => {
@@ -460,7 +427,7 @@ const EmergencyContact = ({
             {isPending ? (
               <LoaderCircle size={16} className="animate-spin" />
             ) : (
-              "Update"
+              "Save changes"
             )}
           </Button>
         )}

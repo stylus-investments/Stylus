@@ -1,169 +1,33 @@
 'use client'
-import React, { useEffect } from 'react'
-import { Button } from '../ui/button'
-import { ToggleTheme } from '../ui/toggle-theme'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faBarsStaggered, faWallet } from '@fortawesome/free-solid-svg-icons';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from '../ui/dropdown-menu'
-import DashboardLinksHeader from './dashboard-links-header'
-import { LogOut } from 'lucide-react'
+import { useEffect } from 'react'
 import { usePrivy, useWallets } from '@privy-io/react-auth'
-import { toast } from 'sonner'
-import { Skeleton } from '../ui/skeleton'
-import Notifications from './notifications'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '../ui/select'
-import { availableCurrencies } from '@/constant/availableCurrency'
-import useBalanceStore from '@/state/balanceStore'
 import { useRouter } from 'next-nprogress-bar'
+import Link from 'next/link'
+import Image from 'next/image'
+import { Copy, LogOut, ChevronDown, Wallet } from 'lucide-react'
+import { toast } from 'sonner'
 import { trpc } from '@/app/_trpc/client'
+import useBalanceStore from '@/state/balanceStore'
+import { availableCurrencies } from '@/constant/availableCurrency'
+import { Button } from '@/components/ui/button'
+import { ToggleTheme } from '@/components/ui/toggle-theme'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import Notifications from './notifications'
 
-const DashboardHeader = ({ currentPage }: { currentPage: string }) => {
-
-    const router = useRouter()
-
-    const { user, logout, authenticated, ready } = usePrivy()
-
-    const { currency, setCurrency } = useBalanceStore()
-
-    const wallet = useWallets().wallets.find(item => item.walletClientType === 'privy')
-
-    useEffect(() => {
-
-        if (ready && !authenticated) {
-            router.push('/connect')
-        }
-
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [user, ready, authenticated])
-
-    const updateUserWallet = trpc.user.updateUserWallet.useQuery(wallet?.address)
-
-    const mobileScreen = (
-        <nav className='lg:hidden flex items-center justify-between w-full'>
-            <div className='flex items-center'>
-                <Notifications />
-            </div>
-            <div className='flex items-center gap-1 sm:gap-2'>
-                <Select value={currency} onValueChange={(value) => setCurrency(value)}>
-                    <SelectTrigger className='w-20'>
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectGroup>
-                            <SelectLabel>Currency</SelectLabel>
-                            {availableCurrencies.map((obj, i) => (
-                                <SelectItem value={obj.currency} key={i} >
-                                    {obj.currency}
-                                </SelectItem>
-                            ))}
-                        </SelectGroup>
-                    </SelectContent>
-                </Select>
-                <ToggleTheme />
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button className='px-3 text-foreground' variant={'ghost'}>
-                            <FontAwesomeIcon icon={faBarsStaggered} width={16} height={16} className='cursor-pointer' />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent>
-                        <DropdownMenuLabel>My Wallet</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className='flex items-center gap-2'>
-                            <span onClick={() => {
-                                navigator.clipboard.writeText(wallet?.address || '')
-                                toast.success("Wallet address copied.")
-                            }}>
-                                {`${wallet?.address.substring(0, 6)}...${wallet?.address.substring(38)}`}
-                            </span>
-                            <DropdownMenuShortcut>
-                                <FontAwesomeIcon icon={faWallet} width={16} height={16} />
-                            </DropdownMenuShortcut>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className='flex items-center gap-2' onClick={logout}>
-                            <span>
-                                Logout
-                            </span>
-                            <DropdownMenuShortcut>
-                                <LogOut size={16} />
-                            </DropdownMenuShortcut>
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </div>
-        </nav>
-    )
-
-    const largeScreen = (
-        <nav className='hidden lg:flex items-center justify-between w-full'>
-
-            <div className='flex items-center gap-1'>
-                <Notifications />
-                <Select value={currency} onValueChange={(value) => setCurrency(value)}>
-                    <SelectTrigger className='w-20'>
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectGroup>
-                            <SelectLabel>Currency</SelectLabel>
-                            {availableCurrencies.map((obj, i) => (
-                                <SelectItem value={obj.currency} key={i} >
-                                    {obj.currency}
-                                </SelectItem>
-                            ))}
-                        </SelectGroup>
-                    </SelectContent>
-                </Select>
-            </div>
-            <div className='flex items-center gap-5 justify-end w-full'>
-                <DashboardLinksHeader currentPage={currentPage} />
-                <ToggleTheme />
-                {/* <button onClick={exportWallet}>
-                                s
-                                </button>   */}
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        {wallet?.address ?
-                            <Button>
-                                {`${wallet?.address.substring(0, 6)}...${wallet?.address.substring(38)}`}
-                            </Button>
-                            :
-                            <Skeleton className='w-32 h-9' />}
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent>
-                        <DropdownMenuLabel>My Wallet</DropdownMenuLabel>
-                        <DropdownMenuItem className='flex items-center gap-2'>
-                            <span onClick={() => {
-                                navigator.clipboard.writeText(wallet?.address || '')
-                                toast.success("Wallet address copied.")
-                            }}>
-                                {`${wallet?.address.substring(0, 6)}...${wallet?.address.substring(38)}`}
-                            </span>
-                            <DropdownMenuShortcut>
-                                <FontAwesomeIcon icon={faWallet} width={16} height={16} />
-                            </DropdownMenuShortcut>
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className='flex items-center gap-2' onClick={logout}>
-                            <span>
-                                Logout
-                            </span>
-                            <DropdownMenuShortcut>
-                                <LogOut size={16} />
-                            </DropdownMenuShortcut>
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-
-            </div>
-        </nav >
-    )
-    return (
-        <header className='flex top-0 left-0 w-screen padding fixed md:w-full h-16 backdrop-blur padding items-center z-50 justify-between border-b'>
-            {largeScreen}
-            {mobileScreen}
-        </header>
-    )
+export default function DashboardHeader({ currentPage }: { currentPage: string }) {
+  const router = useRouter()
+  const { user, logout, authenticated, ready } = usePrivy()
+  const wallet = useWallets().wallets.find(item => item.walletClientType === 'privy')
+  const { currency, setCurrency } = useBalanceStore()
+  trpc.user.updateUserWallet.useQuery(wallet?.address)
+  useEffect(() => { if (ready && !authenticated) router.push('/connect') }, [ready, authenticated, router])
+  const address = wallet?.address
+  return <header className="app-topbar z-40 flex items-center justify-between gap-3 border-b">
+    <div className="flex min-w-0 items-center gap-3"><Link href="/" aria-label="Stylus home" className="shrink-0 lg:hidden"><Image src="/icons/logo/logo.svg" width={28} height={28} alt="" /></Link><span className="hidden text-sm font-medium text-muted-foreground sm:block">Workspace <span className="mx-3 text-border">/</span><span className="capitalize text-foreground">{currentPage === 'project' ? 'Projects' : currentPage}</span></span></div>
+    <div className="flex items-center gap-1.5 sm:gap-3"><Select value={currency} onValueChange={setCurrency}><SelectTrigger aria-label="Display currency" className="h-9 w-[76px] border-transparent bg-transparent px-2 text-xs"><SelectValue /></SelectTrigger><SelectContent>{availableCurrencies.map(item => <SelectItem key={item.currency} value={item.currency}>{item.currency}</SelectItem>)}</SelectContent></Select>
+      <div className="hidden h-5 w-px bg-border sm:block" /><Notifications /><ToggleTheme />
+      <DropdownMenu><DropdownMenuTrigger asChild><Button variant="outline" className="h-10 gap-2 px-2.5 sm:px-3" aria-label="Wallet account menu"><Wallet size={16} /><span className="hidden font-mono text-xs md:inline">{address ? `${address.slice(0, 6)}…${address.slice(-4)}` : 'My wallet'}</span><ChevronDown size={13} /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="w-64 rounded-xl p-2"><DropdownMenuLabel>Connected wallet</DropdownMenuLabel><p className="break-all px-2 pb-3 font-mono text-xs leading-5 text-muted-foreground">{address || 'Connecting…'}</p><DropdownMenuSeparator /><DropdownMenuItem disabled={!address} onClick={async () => { try { await navigator.clipboard.writeText(address!); toast.success('Wallet address copied') } catch { toast.error('Could not copy the address') } }} className="gap-2 py-2.5"><Copy size={15} />Copy address</DropdownMenuItem><DropdownMenuItem asChild><Link href="/dashboard/profile" className="py-2.5">Manage profile</Link></DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem onClick={logout} className="gap-2 py-2.5"><LogOut size={15} />Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
+    </div>
+  </header>
 }
-
-export default DashboardHeader

@@ -67,11 +67,11 @@ const FilterOrderHistory = ({ filter, planID }: {
                             handleStatusChange(val)
                         }
                     }}>
-                        <SelectTrigger className='w-32'>
+                        <SelectTrigger aria-label='Filter payment status' className='w-44'>
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value='all'>All Status</SelectItem>
+                            <SelectItem value='all'>All statuses</SelectItem>
                             <SelectItem value={ORDERSTATUS['processing']}>Processing</SelectItem>
                             <SelectItem value={ORDERSTATUS['paid']}>Paid</SelectItem>
                             <SelectItem value={ORDERSTATUS['unpaid']}>Unpaid</SelectItem>

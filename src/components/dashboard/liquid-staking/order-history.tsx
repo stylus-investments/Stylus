@@ -1,6 +1,7 @@
 'use client'
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { EmptyState, PanelHeading, StatusBadge } from '@/components/dashboard/ui/dashboard-ui';
 import React, { useEffect, useState } from 'react'
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
@@ -32,13 +33,13 @@ const OrderHistory = (props: tProps) => {
     const returnStatusButton = (status: string) => {
         switch (status) {
             case ORDERSTATUS['processing']:
-                return <Button className='h-7'>Processing</Button>
+                return <StatusBadge status="Processing" />
             case ORDERSTATUS['unpaid']:
-                return <Button className='h-7' variant={'destructive'}>Unpaid</Button>
+                return <StatusBadge status="Unpaid" />
             case ORDERSTATUS['upcoming']:
-                return <Button className='h-7 bg-blue-500'>Upcoming</Button>
+                return <StatusBadge status="Upcoming" />
             case ORDERSTATUS['paid']:
-                return <Button className='h-7 bg-green-500'>Paid</Button>
+                return <StatusBadge status="Paid" />
         }
         return status
     }
@@ -74,11 +75,11 @@ const OrderHistory = (props: tProps) => {
     return (
         <>
             <Card>
-                <CardContent className='flex flex-col gap-5'>
-                    <Table>
+                <CardContent className='flex flex-col gap-0 p-0 sm:p-0'>
+                    <PanelHeading title="Payment history" description="Review scheduled payments, receipts, and order updates." /><Table>
                         <TableHeader>
                             <TableRow className='text-xs md:text-sm'>
-                                <TableHead className='min-w-32'>Operation</TableHead>
+                                <TableHead className='min-w-32'>Action</TableHead>
                                 <TableHead className='min-w-32'>Amount (sBTC)</TableHead>
                                 <TableHead className='min-w-32'>Status</TableHead>
                                 <TableHead className=' min-w-52'>Due Date</TableHead>
@@ -89,7 +90,7 @@ const OrderHistory = (props: tProps) => {
                         <TableBody>
                             {
                                 currentTable && currentTable.length > 0 ? currentTable.map((order, i) => (
-                                    <TableRow key={order.id} className='text-muted-foreground hover:text-foreground text-xs md:text-sm'>
+                                    <TableRow key={order.id} className='text-foreground text-sm'>
                                         <TableCell>
                                             {order.status === ORDERSTATUS['unpaid'] ?
                                                 <PayInvestmentPlan
@@ -111,9 +112,9 @@ const OrderHistory = (props: tProps) => {
                                         <TableCell>
                                             <AlertDialog>
                                                 <AlertDialogTrigger asChild>
-                                                    <Button className='h-7'>View</Button>
+                                                    <Button variant="outline" size="sm">View</Button>
                                                 </AlertDialogTrigger>
-                                                <AlertDialogContent className='w-full max-w-96'>
+                                                <AlertDialogContent className='max-w-md'>
                                                     {order.receipt ? <Image src={order.receipt} alt='Order Receipt' width={200} height={50} className='w-full h-auto' /> : "No Receipt"}
                                                     <AlertDialogFooter>
                                                         <AlertDialogCancel className='w-full'>
@@ -128,7 +129,7 @@ const OrderHistory = (props: tProps) => {
                                 )) :
                                     currentTable && currentTable.length === 0 ?
                                         <TableRow>
-                                            <TableCell>No Data</TableCell>
+                                            <TableCell colSpan={6}><EmptyState title="No payments found" description="Payment records will appear here for this plan." /></TableCell>
                                         </TableRow>
                                         :
                                         [1, 2, 3, 4, 5].map(item => (

@@ -64,25 +64,15 @@ const Notifications = () => {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <div className='relative'>
-                    <Button variant={'ghost'} className='px-2.5'>
-                        <BellIcon size={25} />
-                    </Button>
-                    {unseenCount > 0 &&
-                        <div className='absolute -left-1 -top-1 bg-primary text-sm font-black h-6 w-6 flex items-center justify-center rounded-bl-full rounded-t-full'>
-                            {unseenCount}
-                        </div>}
-                </div>
+                <Button variant="ghost" size="icon" className="relative h-10 w-10" aria-label={`Notifications${unseenCount ? `, ${unseenCount} unread` : ''}`}>
+                    <BellIcon size={19} />
+                    {unseenCount > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">{unseenCount > 9 ? '9+' : unseenCount}</span>}
+                </Button>
             </DropdownMenuTrigger>
-            {data && data.length > 0 ? <DropdownMenuContent className='max-w-96 min-w-52'>
-                <div className='relative h-full py-5'>
-                    <Separator />
-                    <DropdownMenuLabel className='text-base text-primary absolute left-1/2  transform -translate-x-1/2 -translate-y-1/2 bg-card'>
-                        Notifications
-                    </DropdownMenuLabel>
-                </div>
+            {data && data.length > 0 ? <DropdownMenuContent align='end' className='w-[calc(100vw-2rem)] max-w-sm max-h-[70dvh] overflow-y-auto rounded-2xl p-2'>
+                <DropdownMenuLabel className="px-3 py-3 text-sm font-semibold">Notifications</DropdownMenuLabel>
                 {data.map(notif => (
-                    <DropdownMenuItem key={notif.id} className={`my-3 px-3 ${notif.seen ? "text-muted-foreground" : "text-foreground"}`} onClick={async () => {
+                    <DropdownMenuItem key={notif.id} className={`my-1 rounded-xl px-3 py-3 ${notif.seen ? "text-muted-foreground" : "text-foreground"}`} onClick={async () => {
                         await clickNotif({
                             seen: notif.seen,
                             id: notif.id,
@@ -100,11 +90,11 @@ const Notifications = () => {
                 ))}
                 < DropdownMenuSeparator />
                 <DropdownMenuItem className='flex justify-center w-full' onClick={async () => await mutateAsync()}>
-                    Read All
+                    Mark all as read
                 </DropdownMenuItem>
             </DropdownMenuContent> :
-                <DropdownMenuContent className='max-w-96 min-w-52'>
-                    <DropdownMenuItem className='flex justify-center'>No Notifications</DropdownMenuItem>
+                <DropdownMenuContent align='end' className='w-[calc(100vw-2rem)] max-w-sm max-h-[70dvh] overflow-y-auto rounded-2xl p-2'>
+                    <DropdownMenuItem className='flex justify-center'>You’re all caught up</DropdownMenuItem>
                 </DropdownMenuContent>
             }
         </DropdownMenu >

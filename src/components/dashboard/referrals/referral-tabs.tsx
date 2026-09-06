@@ -14,12 +14,11 @@ const ReferralTabs = ({ page }: {
   const [currentTab, setCurrentTab] = useState('rewards')
 
   return (
-    <Tabs defaultValue="assets" value={currentTab} onValueChange={(val) => setCurrentTab(val)} className="w-full flex flex-col gap-5 items-center">
-      <TabsList className='w-full lg:w-2/3 xl:w-1/2 self-start'>
+    <Tabs defaultValue="rewards" value={currentTab} onValueChange={(val) => setCurrentTab(val)} className="w-full flex flex-col gap-5 items-center">
+      <TabsList className='w-full sm:w-auto self-start'>
         {tabList.map(tab => (
-          <TabsTrigger className='w-full flex flex-col gap-1' value={tab.toLocaleLowerCase()} key={tab}>
-            <div>{tab}</div>
-            <div className={`h-0.5 w-4 ${currentTab === tab.toLocaleLowerCase() && "bg-primary"}`}></div>
+          <TabsTrigger className='flex-1 px-4 sm:px-6' value={tab.toLocaleLowerCase()} key={tab}>
+            {tab}
           </TabsTrigger>
         ))}
       </TabsList>

@@ -17,6 +17,7 @@ import { BASE_CHAIN_ID } from "@/lib/token_address";
 import { useWallets } from "@privy-io/react-auth";
 import { ethers } from "ethers";
 import { ArrowUp, LoaderCircle, QrCode } from "lucide-react";
+import { ActionButton } from '../ui/dashboard-ui';
 import React, { useState } from "react";
 import { toast } from "sonner";
 import jsQR from "jsqr";
@@ -183,29 +184,19 @@ const SendToken = () => {
     <div>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogTrigger asChild>
-          <div className="flex flex-col gap-1.5 items-center">
-            <Button
-              className="w-11 h-11 p-0 rounded-full"
-              variant={"secondary"}
-            >
-              <ArrowUp size={20} />
-            </Button>
-            <Label className="text-sm font-normal">Send</Label>
-          </div>
+          <ActionButton icon={ArrowUp} label="Send" description="Transfer tokens" />
         </AlertDialogTrigger>
         {tokenAddress ? (
-          <AlertDialogContent className="max-w-96">
+          <AlertDialogContent className="max-w-md">
             <AlertDialogHeader>
-              <AlertDialogTitle>Transfer Token</AlertDialogTitle>
+              <AlertDialogTitle>Send {tokenName}</AlertDialogTitle>
               <AlertDialogDescription>
-                You are about to transfer {tokenName} to the specified
-                recipient. Please note that you will need ETH in your wallet to
-                cover the transaction fees (gas). Review the details carefully
-                before confirming.
+                Enter the recipient’s address and the amount to send on Base.
+                Review both before confirming the transfer.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <form onSubmit={sendToken} className="flex flex-col gap-5">
-              <div className="flex w-full items-center gap-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 rounded-xl border bg-background p-4">
                 <div className="flex flex-col gap-2">
                   <Label>Upload QR</Label>
                   <Input
@@ -218,12 +209,13 @@ const SendToken = () => {
                   <Label>QR Code</Label>
                   <AlertDialog open={scannerOpen} onOpenChange={setScannerOpen}>
                     <AlertDialogTrigger asChild>
-                      <Button className="flex items-center gap-2">
+                      <Button type="button" variant="outline" className="flex items-center gap-2">
                         Scan
                         <QrCode size={20} />
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
+                      <AlertDialogHeader><AlertDialogTitle>Scan a wallet address</AlertDialogTitle><AlertDialogDescription>Point your camera at the recipient’s QR code.</AlertDialogDescription></AlertDialogHeader>
                       <Scanner
                         onScan={(result) => {
                           const walletAddress = result[0].rawValue;
@@ -250,7 +242,7 @@ const SendToken = () => {
                         }}
                       />
                       <AlertDialogFooter>
-                        <Button onClick={() => setTokenAddress("")}>
+                        <Button type="button" onClick={() => setScannerOpen(false)}>
                           Close
                         </Button>
                       </AlertDialogFooter>
@@ -259,9 +251,9 @@ const SendToken = () => {
                 </div>
               </div>
               <div className="flex flex-col gap-2">
-                <Label>Wallet Address</Label>
+                <Label htmlFor="send-recipient">Recipient address</Label>
                 <Input
-                  placeholder="0x..."
+                  id="send-recipient" placeholder="0x…" className="font-mono"
                   value={formData.recipientAddress}
                   onChange={(e) =>
                     setFormData((prev) => ({
@@ -272,16 +264,16 @@ const SendToken = () => {
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <Label>Amount</Label>
+                <Label htmlFor="send-amount">Amount ({tokenName})</Label>
                 <Input
-                  placeholder="Enter amount"
+                  id="send-amount" placeholder="0.00" inputMode="decimal" className="h-16 text-2xl sm:text-2xl font-semibold"
                   value={formData.amount}
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, amount: e.target.value }))
                   }
                 />
               </div>
-              <AlertDialogFooter className="flex items-center flex-row gap-5">
+              <AlertDialogFooter className="grid grid-cols-2 gap-3">
                 <AlertDialogCancel
                   className="w-full"
                   onClick={() => setTokenAddress("")}
@@ -301,20 +293,21 @@ const SendToken = () => {
         ) : (
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Select Token</AlertDialogTitle>
+              <AlertDialogTitle>Choose an asset</AlertDialogTitle>
               <AlertDialogDescription>
-                Select a specific token to transfer.
+                Select the token you want to send from your wallet.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="flex flex-col gap-3 pb-2">
               {walletData.data?.balances.assets.map((asset, i) => (
-                <div
+                <button
+                  type="button"
                   key={i}
-                  className="px-3 py-2 rounded-md hover:bg-primary border cursor-pointer"
+                  className="flex items-center justify-between rounded-xl border bg-background px-4 py-4 text-left text-sm font-medium transition hover:border-primary hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => setTokenAddress(asset.address)}
                 >
-                  {asset.name}
-                </div>
+                  {asset.name}<span className="text-xs text-muted-foreground">{asset.symbol} →</span>
+                </button>
               ))}
             </div>
             <AlertDialogCancel>Close</AlertDialogCancel>

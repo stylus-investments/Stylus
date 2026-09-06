@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState, PanelHeading, StatusBadge } from '@/components/dashboard/ui/dashboard-ui';
 import React, { useEffect, useState } from 'react'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,7 @@ import SnapshotHistorySkeleton from './snapshot-history-skeleton';
 
 const SnapshotHistory = () => {
 
-    const { data, isLoading } = trpc.dashboard.getUserSnapshotHistory.useQuery(undefined, {
+    const { data, isLoading, error, refetch } = trpc.dashboard.getUserSnapshotHistory.useQuery(undefined, {
         refetchOnMount: false
     })
 
@@ -36,20 +37,22 @@ const SnapshotHistory = () => {
     }, [data, currentPage])
 
     const returnSnapshotStatusButton = (status: number) => {
-        if (status === 1) return <Button className="h-6 hover:bg-orange-500 bg-orange-500">Holding Period</Button>
-        if (status === 2) return <Button className="h-6 hover:bg-orange-400 bg-orange-400">Pending Rewards</Button>
-        if (status === 3) return <Button className="h-6 hover:bg-green-500 bg-green-500">Rewarded</Button>
-        return <Button className='bg-red-500 h-6 hover:bg-red-500'>Went Below Minimum</Button>
+        if (status === 1) return <StatusBadge status="Holding Period" />
+        if (status === 2) return <StatusBadge status="Pending Rewards" />
+        if (status === 3) return <StatusBadge status="Rewarded" />
+        return <StatusBadge status="Went Below Minimum" />
     }
+
+    if (error) return <EmptyState error title="Records couldn’t be loaded" description="Please try again to refresh this view."><button type="button" className="rounded-xl border bg-card px-4 py-2 text-sm font-semibold" onClick={() => refetch()}>Try again</button></EmptyState>
 
     return (
         <div>
             {isLoading ? <SnapshotHistorySkeleton /> :
                 <Card>
-                    <CardContent className='flex flex-col gap-2'>
-                        <Table>
+                    <CardContent className='flex flex-col gap-0 p-0 sm:p-0'>
+                        <PanelHeading title="Recorded snapshots" description="Historical balances and reward status." /><Table>
                             <TableHeader>
-                                <TableRow className='text-xs sm:text-sm'>
+                                <TableRow className='text-sm'>
                                     <TableHead className='min-w-10'>Month</TableHead>
                                     <TableHead className='min-w-16'>Balances</TableHead>
                                     <TableHead className='min-w-32'>Status</TableHead>
@@ -60,7 +63,7 @@ const SnapshotHistory = () => {
                             <TableBody>
                                 {currentTable && currentTable.length > 0 ?
                                     currentTable.map((snapshot) => (
-                                        <TableRow key={(snapshot).id} className='text-muted-foreground hover:text-foreground text-xs md:text-sm'>
+                                        <TableRow key={(snapshot).id} className='text-foreground text-sm'>
                                             <TableCell>{snapshot.month}</TableCell>
                                             <TableCell className='flex flex-col gap-1'>
                                                 <small>sAVE: {snapshot.stake}</small>
@@ -97,12 +100,12 @@ const SnapshotHistory = () => {
                                     ))
                                     :
                                     <TableRow>
-                                        <TableCell>No Data</TableCell>
+                                        <TableCell colSpan={5}><EmptyState title="No snapshots yet" description="Recorded staking snapshots will appear here." /></TableCell>
                                     </TableRow>
                                 }
                             </TableBody>
                         </Table>
-                        <div className='w-full text-center text-xs sm:text-sm text-muted-foreground'>Snapshot History</div>
+
                         <TablePagination data={data || []} />
                     </CardContent>
                 </Card>

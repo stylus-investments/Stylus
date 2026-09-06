@@ -1,4 +1,5 @@
 import { Label } from '@/components/ui/label';
+import { AlertDialogTitle } from '@/components/ui/alert-dialog';
 import React, { useState } from 'react'
 import { toast } from 'sonner';
 import Image from 'next/image'
@@ -38,7 +39,7 @@ const BuyTokenScanQr = (props: {
 
   return (
     <div className='flex flex-col w-full gap-5'>
-      <h1 className='border-b pb-5 text-lg'>Scan Qr To Pay</h1>
+      <div><p className='mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground'>Step 2 of 3</p><AlertDialogTitle>Complete your payment</AlertDialogTitle></div>
 
       {show && <Image src={formData.method === PAYMENT_METHOD['BPI'] ? "/qr/bpi.webp" : "/qr/instapay.webp"} alt='Scan To Pay' width={350} height={250} className='h-auto w-full' />}
       <div className='flex items-center gap-5'>
@@ -76,7 +77,7 @@ const BuyTokenScanQr = (props: {
       </div>
       <div className='flex items-center justify-between w-full pt-5 border-t'>
         <Button variant={'ghost'} className='w-32' type='button' onClick={formBack}>Back</Button>
-        <Button className='w-32' type='button' onClick={confirmTransaction} >Next</Button>
+        <Button className='w-32' type='button' onClick={confirmTransaction} >Continue</Button>
       </div>
     </div>
   )

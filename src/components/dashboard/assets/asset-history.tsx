@@ -1,6 +1,7 @@
 'use client'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import usePaginationStore from '@/state/paginationStore';
+import { EmptyState, PanelHeading, StatusBadge } from '@/components/dashboard/ui/dashboard-ui';
 import React, { useEffect, useState } from 'react'
 import TablePagination from '../table-pagination';
 import { trpc } from '@/app/_trpc/client';
@@ -46,7 +47,7 @@ const AssetHistory = ({ tokenAddress }: {
         <>
             {isLoading ? <BalanceHistorySkeleton /> :
                 <>
-                    <Table>
+                    <PanelHeading title="Asset activity" description="Review incoming and outgoing token activity." /><Table>
                         <TableHeader>
                             <TableRow className='text-xs md:text-sm'>
                                 <TableHead className='w-5'>#</TableHead>
@@ -58,7 +59,7 @@ const AssetHistory = ({ tokenAddress }: {
                         </TableHeader>
                         <TableBody>
                             {currentTable && currentTable.length > 0 ? currentTable.map((transac) => (
-                                <TableRow key={transac.id} className='text-muted-foreground hover:text-foreground text-xs md:text-sm'>
+                                <TableRow key={transac.id} className='text-foreground text-sm'>
                                     <TableCell>{transac.number}</TableCell>
                                     <TableCell>
                                         {
@@ -85,12 +86,12 @@ const AssetHistory = ({ tokenAddress }: {
                                 </TableRow>
                             )) :
                                 <TableRow>
-                                    <TableCell>No Data</TableCell>
+                                    <TableCell colSpan={5}><EmptyState title="No transactions yet" description="Transfers involving this asset will appear here." /></TableCell>
                                 </TableRow>
                             }
                         </TableBody>
                     </Table>
-                    <div className='w-full text-center text-xs sm:text-sm text-muted-foreground'>{tokenData?.name} Transaction History</div>
+
                     <TablePagination data={data || []} />
                 </>
             }
