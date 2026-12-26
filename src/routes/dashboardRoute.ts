@@ -1,13 +1,14 @@
+import { isWalletAsset, readWalletBalances } from "@/lib/baseWallet";
 import { publicProcedure } from "@/trpc/trpc";
 import db from "@/db/db";
 import { getMoralis } from "@/lib/moralis";
 import { TRPCError } from "@trpc/server";
 import Moralis from "moralis";
-import { getCurrentBalance, getRewardsAccumulated, getTokenPrice, getUserTokenData } from "@/lib/prices";
+import { getRewardsAccumulated, getTokenPrice, getUserTokenData } from "@/lib/prices";
 import { calculateBalanceArray } from "@/lib/balances";
 import { rateLimiter } from "@/lib/ratelimiter";
 import { getUserId, privy } from "@/lib/privy";
-import { BASE_CHAIN_ID, EARN_ADDRESS, SBTC, SAVE, USDC_ADDRESS, SPHP, SHKD } from "@/lib/token_address";
+import { BASE_CHAIN_ID, EARN_ADDRESS, SAVE, USDC_ADDRESS } from "@/lib/token_address";
 import { ORDERSTATUS } from "@/constant/order";
 import { z } from "zod";
 
@@ -81,76 +82,10 @@ export const dashboardRoute = {
 
             const currencyExchangeRate = await db.currency_conversion.findMany()
 
-            await getMoralis()
-
-            const getAssets = await Promise.all([
-                // getUserTokenData({
-                //     tokenAddress: SHKD,
-                //     chain: BASE_CHAIN_ID,
-                //     tokenName: "SHKD",
-                //     tokenSymbol: "sHKD",
-                //     tokenLogo: "/icons/logo/logo.svg",
-                //     walletAddress: userWalletAddress,
-                //     currencyExchangeRate
-                // }),
-                getUserTokenData({
-                    tokenAddress: SPHP,
-                    chain: BASE_CHAIN_ID,
-                    tokenName: "SPHP",
-                    tokenSymbol: "sPHP",
-                    tokenLogo: "/icons/token/sphp.svg",
-                    walletAddress: userWalletAddress,
-                    currencyExchangeRate
-                }),
-                getUserTokenData({
-                    tokenAddress: SAVE,
-                    chain: BASE_CHAIN_ID,
-                    tokenName: "SAVE",
-                    tokenSymbol: "sAVE",
-                    tokenLogo: "/icons/token/save.svg",
-                    walletAddress: userWalletAddress,
-                    currencyExchangeRate
-                }),
-                // getUserTokenData({
-                //     tokenAddress: USDC_ADDRESS,
-                //     chain: BASE_CHAIN_ID,
-                //     tokenName: "USD Coin",
-                //     tokenSymbol: "USDC",
-                //     tokenLogo: "/icons/token/usdc.png",
-                //     walletAddress: userWalletAddress,
-                //     currencyExchangeRate
-                // }),
-            ])
-
-            const assets = getAssets.filter(asset => asset !== null)
-
-            // console.log(assets)
-
-            const currentBalance = await getCurrentBalance({
-                totalSHKD: assets.find(asset => asset?.symbol === 'SHKD')?.amount,
-                // totalSBTC: assets.find(asset => asset?.symbol === 'sBTC')?.amount,
-                totalSAVE: assets.find(asset => asset?.symbol === 'sAVE')?.amount,
-                totalSPHP: assets.find(asset => asset?.symbol === 'sPHP')?.amount,
-            })
-
-            const currentBalanceArray = calculateBalanceArray({ currencyExchangeRate, balance: currentBalance })
-
-            const dashboardWalletData = {
-                balances: {
-                    assets,
-                    current_save_balance: assets.find(asset => asset?.symbol === 'SAVE')?.amount,
-                    currentBalances: currentBalanceArray
-                }
-            }
-
-            return dashboardWalletData
-
-        } catch (error: any) {
-            console.log(error);
-            throw new TRPCError({
-                code: error.code,
-                message: error.message
-            })
+            return { balances: await readWalletBalances(userWalletAddress, currencyExchangeRate) }
+        } catch (error) {
+            if (error instanceof TRPCError) throw error
+            throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Wallet balances temporarily unavailable" })
         } finally {
             await db.$disconnect()
         }
@@ -426,6 +361,11 @@ export const dashboardRoute = {
                 code: "NOT_FOUND",
                 message: "Oops"
             })
+
+            if (isWalletAsset(input.tokenAddress)) {
+                const data = await readWalletBalances(userInfo.wallet, currencyExchangeRate, input.tokenAddress)
+                return data.assets[0]
+            }
 
             await getMoralis()
 

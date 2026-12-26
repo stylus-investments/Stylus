@@ -40,7 +40,7 @@ const AssetHistory = ({ tokenAddress }: {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data, currentPage])
 
-    if(error) redirect('/dashboard/wallet')
+    if (error) return <p role="status">Transfer history unavailable.</p>
 
     return (
         <>

@@ -12,13 +12,22 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next-nprogress-bar';
 const AssetsData = () => {
 
-  const { data } = trpc.dashboard.getWalletData.useQuery()
+  const { data, isError, isFetching, refetch } = trpc.dashboard.getWalletData.useQuery()
 
   const assets = data?.balances.assets
 
   const router = useRouter()
 
   const { currency, showBalance } = useBalanceStore()
+
+  if (isError) return (
+    <div role="alert" className="py-8 text-center text-muted-foreground">
+      Base balances are temporarily unavailable.{' '}
+      <button className="underline" disabled={isFetching} onClick={() => void refetch()}>
+        {isFetching ? 'Retrying…' : 'Retry'}
+      </button>
+    </div>
+  )
 
   const returnAssetIcon = (symbol: string | undefined) => {
 
@@ -60,11 +69,11 @@ const AssetsData = () => {
             <div className='flex flex-col gap-2.5 text-right'>
               <Label className='text-base -mt-1.5'>
                 {!showBalance ? "******" :
-                  asset?.amount ? Number(asset?.amount).toLocaleString('en-US', { minimumFractionDigits: 6, maximumFractionDigits: 6 }) : ''
+                  asset?.amount ? Number(asset?.amount).toLocaleString('en-US', { minimumFractionDigits: 6, maximumFractionDigits: 6 }) : 'Unavailable'
                 }
               </Label>
               <div className='text-muted-foreground text-xs -mt-2'>
-                {asset?.value_array.map((obj, i) => {
+                {asset.value === null ? '—' : asset.value_array.map((obj, i) => {
                   if (obj.currency === currency) {
                     // Find the matching currency object
                     const matchingCurrency = availableCurrencies.find(currency => currency.currency === obj.currency);
@@ -83,10 +92,10 @@ const AssetsData = () => {
                 })}
               </div>
               <div className={`text-xs ${Number(asset?.change) > 0 ? "text-green-500" : "text-red-500"}`}>
-                {Number(asset?.change) > 0 ? "+" : ""}{asset?.change}%
+                {asset.change === null ? '—' : (Number(asset.change) > 0 ? '+' : '') + asset.change + '%'}
               </div>
               <div className='text-md'>
-                {asset?.total_value_array.map((obj, i) => {
+                {asset.total_value === null ? '—' : asset.total_value_array.map((obj, i) => {
                   if (obj.currency === currency) {
                     // Find the matching currency object
                     const matchingCurrency = availableCurrencies.find(currency => currency.currency === obj.currency);
@@ -135,7 +144,7 @@ const AssetsData = () => {
                   <Label>{asset?.symbol}</Label>
                 </TableCell>
                 <TableCell>
-                  {asset?.value_array.map((obj, i) => {
+                  {asset.value === null ? '—' : asset.value_array.map((obj, i) => {
                     if (obj.currency === currency) {
                       // Find the matching currency object
                       const matchingCurrency = availableCurrencies.find(currency => currency.currency === obj.currency);
@@ -155,15 +164,15 @@ const AssetsData = () => {
                   })}
                 </TableCell>
                 <TableCell className={`${Number(asset?.change) > 0 ? "text-green-500" : "text-red-500"}`}>
-                  {Number(asset?.change) > 0 ? "+" : ""}{asset?.change}%
+                  {asset.change === null ? '—' : (Number(asset.change) > 0 ? '+' : '') + asset.change + '%'}
                 </TableCell>
                 <TableCell>
                   {!showBalance ? "********" :
-                    asset?.amount ? Number(asset?.amount).toLocaleString('en-US', { minimumFractionDigits: 6, maximumFractionDigits: 6 }) : ''
+                    asset?.amount ? Number(asset?.amount).toLocaleString('en-US', { minimumFractionDigits: 6, maximumFractionDigits: 6 }) : 'Unavailable'
                   }
                 </TableCell>
                 <TableCell>
-                  {asset?.total_value_array.map((obj, i) => {
+                  {asset.total_value === null ? '—' : asset.total_value_array.map((obj, i) => {
                     if (obj.currency === currency) {
                       // Find the matching currency object
                       const matchingCurrency = availableCurrencies.find(currency => currency.currency === obj.currency);
@@ -198,6 +207,12 @@ const AssetsData = () => {
 
   return (
     <div className='w-full'>
+      {assets?.some(asset => asset.amount === null) && (
+        <p role="status" className="my-3 text-center text-muted-foreground">
+          Some balances are unavailable.{' '}
+          <button className="underline" disabled={isFetching} onClick={() => void refetch()}>Retry</button>
+        </p>
+      )}
       {smallScreen}
       {largeScreen}
     </div>

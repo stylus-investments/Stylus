@@ -12,7 +12,7 @@ import { toast } from 'sonner'
 
 const BalancesHeader = () => {
 
-    const { data } = trpc.dashboard.getWalletData.useQuery(undefined, {
+    const { data, isError } = trpc.dashboard.getWalletData.useQuery(undefined, {
         refetchOnMount: false,
         enabled: false
     })
@@ -50,6 +50,8 @@ const BalancesHeader = () => {
                     </div>
                 </div>
                 {
+                    isError || data?.balances.assets.some(asset => asset.amount === null) ? <span role="status">Balance unavailable</span> :
+                    data && !data.balances.currentBalances.length ? <span role="status">Valuation unavailable</span> :
                     data?.balances.currentBalances ? data.balances.currentBalances.map((obj, i) => {
                         if (obj.currency === currency) {
                             // Find the matching currency object
