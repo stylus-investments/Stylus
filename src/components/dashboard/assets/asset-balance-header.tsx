@@ -29,6 +29,8 @@ const AssetBalancesHeader = ({ tokenAddress }: {
 
     const { currency, showBalance } = useBalanceStore()
 
+    if (error || data?.amount === null) return <p role="alert">Base balance temporarily unavailable.</p>
+
     return (
         <div className='flex flex-col items-start sm:items-center sm:text-center gap-3 pt-5'>
             <div className='flex items-center text-muted-foreground gap-3'>
@@ -36,7 +38,7 @@ const AssetBalancesHeader = ({ tokenAddress }: {
                     Your Balance
                 </Label>
             </div>
-            {data ? data.total_value_array.map((obj, i) => {
+            {data && data.total_value === null ? <span>Valuation unavailable</span> : data ? data.total_value_array.map((obj, i) => {
                 if (obj.currency === currency) {
                     // Find the matching currency object
                     const matchingCurrency = availableCurrencies.find(currency => currency.currency === obj.currency);
